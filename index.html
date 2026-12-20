@@ -14,7 +14,7 @@ input{width:100%;padding:14px;border-radius:14px;border:1px solid #1e4d33;backgr
 </style></head><body>
 <header><h1>FOOT <span>ACTU</span> ⚽</h1><div class="sub">Actus, transferts et résultats en direct des sources</div></header>
 <nav id="tabs"></nav>
-<main><input id="q" type="search" placeholder="Chercher un club, un joueur..."><div id="status">Chargement des actus...</div><div id="list"></div></main><section id='reader' class='hidden'><button class='back' onclick="document.getElementById('reader').classList.add('hidden')">← Retour</button><h2 id='rtitle'></h2><div class='meta' id='rmeta'></div><div id='rbody'><p>Chargement de l'article...</p></div><p><a id='rlink' target='_blank' style='color:#86efac'>Ouvrir sur le site source</a></p></section>
+<main><input id="q" type="search" placeholder="Chercher un club, un joueur..."><div id="status">Chargement des actus...</div><div id="list"></div></main><section id='reader' class='hidden'><button class='back' onclick="closeArticle()">← Retour</button><h2 id='rtitle'></h2><div class='meta' id='rmeta'></div><div id='rbody'><p>Chargement de l'article...</p></div><p><a id='rlink' target='_blank' style='color:#86efac'>Ouvrir sur le site source</a></p></section>
 <script>
 const CATS=[
  ['Actus','football'],
@@ -41,17 +41,18 @@ async function load(i){cur=i;[...tabs.children].forEach((b,j)=>b.className=j===i
  const j=await r.json();items=j.items||[];render()}
  catch(e){statusEl.textContent='Connexion impossible, réessaie.'}}
 
-async function openArticle(x){const r=document.getElementById('reader');r.classList.remove('hidden');r.scrollTop=0;
+function closeArticle(){document.getElementById('reader').classList.add('hidden');document.body.style.overflow=''}
+async function openArticle(x){const r=document.getElementById('reader');r.classList.remove('hidden');r.scrollTop=0;document.body.style.overflow='hidden';
  document.getElementById('rtitle').textContent=x.title;
  document.getElementById('rmeta').textContent=(x.author||'Source')+' • '+ago(x.pubDate);
  document.getElementById('rlink').href=x.link;
  const body=document.getElementById('rbody');body.innerHTML='<p>Chargement de l\'article...</p>';
  const desc=(x.description||'').replace(/<[^>]+>/g,'').trim();
- try{const res=await fetch('https://api.allorigins.win/raw?url='+encodeURIComponent(x.link));
+ try{const ctl=new AbortController();setTimeout(()=>ctl.abort(),8000);const res=await fetch('https://api.allorigins.win/raw?url='+encodeURIComponent(x.link),{signal:ctl.signal});
   const doc=new DOMParser().parseFromString(await res.text(),'text/html');
-  const ps=[...doc.querySelectorAll('article p, main p, p')].map(p=>p.textContent.trim()).filter(t=>t.length>60);
+  const ps=[...doc.querySelectorAll('article p')].map(p=>p.textContent.trim()).filter(t=>t.length>60);
   const uniq=[...new Set(ps)].slice(0,30);
-  if(uniq.length<2)throw 0;
+  const words=x.title.toLowerCase().split(/[^a-zà-ÿ0-9]+/).filter(w=>w.length>4);const joined=uniq.join(' ').toLowerCase();if(uniq.length<2||!words.some(w=>joined.includes(w)))throw 0;
   body.innerHTML='';uniq.forEach(t=>{const p=document.createElement('p');p.textContent=t;body.appendChild(p)})}
  catch(e){body.innerHTML='';const p=document.createElement('p');
   p.textContent=desc&&desc.length>40?desc:'Le site source bloque la lecture intégrée pour cet article. Appuie sur le lien ci-dessous pour le lire en entier.';
