@@ -4,15 +4,18 @@
 body{margin:0;font-family:system-ui,Arial;background:#08080d;color:#fff;padding-bottom:86px}
 header{position:fixed;top:0;left:0;right:0;z-index:9;padding:14px 16px;background:linear-gradient(180deg,#000c,transparent);pointer-events:none}
 h1{margin:0;font-size:24px;letter-spacing:.5px;text-shadow:0 2px 10px #000}h1 span{color:#e50914}
-.hero{height:58vh;background:linear-gradient(180deg,transparent 40%,#08080d),url('https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/Sintel.jpg') center/cover;display:flex;flex-direction:column;justify-content:flex-end;padding:20px}
+.hero{height:58vh;background:linear-gradient(180deg,transparent 40%,#08080d),url('https://i.ytimg.com/vi/eRsGy_CvkqQ/maxresdefault.jpg') center/cover;display:flex;flex-direction:column;justify-content:flex-end;padding:20px}
 .hero h2{font-size:42px;margin:0;text-shadow:0 3px 14px #000}
 .btn{border:0;border-radius:12px;padding:13px 24px;font-weight:900;font-size:16px;background:#e50914;color:#fff;margin:14px 8px 0 0;box-shadow:0 6px 18px #e5091444}
 .btn:active{transform:scale(.97)}.btn.grey{background:#ffffff2b;backdrop-filter:blur(6px);box-shadow:none}
 h3{margin:26px 16px 12px;font-size:19px}
+.redbox{margin:18px 12px 4px;padding:6px 0 16px;border-radius:20px;background:linear-gradient(160deg,#e50914,#7f1d1d);box-shadow:0 12px 30px #e5091433}
+.redbox h3{margin-top:14px}
+.playBadge{position:absolute;right:8px;bottom:8px;width:34px;height:34px;border-radius:50%;background:#e50914;color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;box-shadow:0 4px 12px #000a;z-index:2}
 .row{display:flex;gap:12px;overflow-x:auto;padding:2px 16px 6px;scrollbar-width:none}
 .row::-webkit-scrollbar{display:none}
 .card{flex:0 0 122px;cursor:pointer;transition:transform .15s}.card:active{transform:scale(.96)}
-.poster{width:122px;height:178px;border-radius:14px;object-fit:cover;background:linear-gradient(160deg,#3b0764,#e50914);box-shadow:0 8px 20px #000a}
+.posterWrap{width:122px;height:178px;border-radius:14px;background:linear-gradient(160deg,#3b0764,#e50914);display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;font-weight:900;box-shadow:0 8px 20px #000a;position:relative;overflow:hidden}.posterWrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.grid .posterWrap{width:100%;height:152px}.poster{width:122px;height:178px;border-radius:14px;object-fit:cover;background:linear-gradient(160deg,#3b0764,#e50914);box-shadow:0 8px 20px #000a}
 .card b{display:block;font-size:13px;margin-top:7px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card small{color:#f5c518;font-size:12px}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 12px;padding:6px 16px 16px}
@@ -47,17 +50,14 @@ onSnapshot(query(collection(db,'films'),orderBy('date','desc')),snap=>{
  err=>console.log('Firestore',err));
 const G='https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/';
 const FILMS=[
-{t:'Sintel',y:2010,g:'Animation',r:8.4,d:'15 min',img:G+'images/Sintel.jpg',v:G+'Sintel.mp4',s:'Une jeune fille traverse des terres glacées à la recherche du dragon qu\'elle a perdu.'},
-{t:'Tears of Steel',y:2012,g:'Science-fiction',r:7.8,d:'12 min',img:G+'images/TearsOfSteel.jpg',v:G+'TearsOfSteel.mp4',s:'À Amsterdam, des scientifiques rejouent un souvenir pour sauver le futur des robots.'},
-{t:'Big Buck Bunny',y:2008,g:'Comédie',r:8.1,d:'10 min',img:G+'images/BigBuckBunny.jpg',v:G+'BigBuckBunny.mp4',s:'Un lapin géant et gentil se venge des animaux qui se moquent de lui.'},
-{t:'Elephants Dream',y:2006,g:'Animation',r:7.2,d:'11 min',img:G+'images/ElephantsDream.jpg',v:G+'ElephantsDream.mp4',s:'Deux voyageurs explorent une machine infinie et mystérieuse.'},
+{t:'Sintel',y:2010,g:'Animation',r:8.4,d:'15 min',img:'https://i.ytimg.com/vi/eRsGy_CvkqQ/hqdefault.jpg',v:'https://www.youtube.com/watch?v=eRsGy_CvkqQ',s:'Une jeune fille traverse des terres glacées à la recherche du dragon qu\'elle a perdu.'},
+{t:'Tears of Steel',y:2012,g:'Science-fiction',r:7.8,d:'12 min',img:'https://i.ytimg.com/vi/R6MlUcmOul8/hqdefault.jpg',v:'https://www.youtube.com/watch?v=R6MlUcmOul8',s:'À Amsterdam, des scientifiques rejouent un souvenir pour sauver le futur des robots.'},
+{t:'Big Buck Bunny',y:2008,g:'Comédie',r:8.1,d:'10 min',img:'https://i.ytimg.com/vi/YE7VzlLtp-4/hqdefault.jpg',v:'https://www.youtube.com/watch?v=YE7VzlLtp-4',s:'Un lapin géant et gentil se venge des animaux qui se moquent de lui.'},
+{t:'Elephants Dream',y:2006,g:'Animation',r:7.2,d:'11 min',img:'https://i.ytimg.com/vi/TLkA0RELQ1g/hqdefault.jpg',v:'https://www.youtube.com/watch?v=TLkA0RELQ1g',s:'Deux voyageurs explorent une machine infinie et mystérieuse.'},
 {t:'La Nuit des morts-vivants',y:1968,g:'Horreur',r:7.9,d:'1 h 36',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Night_of_the_Living_Dead_1968_poster.jpg/320px-Night_of_the_Living_Dead_1968_poster.jpg',v:'https://archive.org/download/night_of_the_living_dead/night_of_the_living_dead_512kb.mp4',s:'Des inconnus se réfugient dans une maison pendant que les morts se relèvent.'},
 {t:'Nosferatu',y:1922,g:'Horreur',r:7.9,d:'1 h 34',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/2/28/Nosferatu_%281922%29_poster.jpg/320px-Nosferatu_%281922%29_poster.jpg',v:'https://archive.org/download/Nosferatu1922/Nosferatu%20%281922%29.mp4',s:'Le comte Orlok, vampire, voyage vers la ville de Wisborg.'},
 {t:'Le Voyage dans la Lune',y:1902,g:'Science-fiction',r:8.2,d:'13 min',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/0/04/Le_Voyage_dans_la_lune.jpg/320px-Le_Voyage_dans_la_lune.jpg',v:'https://archive.org/download/Levoyagedanslalune/Le%20voyage%20dans%20la%20lune.mp4',s:'Des savants partent en fusée et atterrissent sur la Lune.'},
 {t:'Charlot patine',y:1916,g:'Comédie',r:7.6,d:'24 min',img:'',v:'https://archive.org/download/CC_1916_02_04_TheRink/CC_1916_02_04_TheRink_512kb.mp4',s:'Charlot fait des ravages sur une piste de patinage.'},
-{t:'For Bigger Blazes',y:2013,g:'Action',r:7.0,d:'15 s',img:G+'images/ForBiggerBlazes.jpg',v:G+'ForBiggerBlazes.mp4',s:'Court métrage d\'action.'},
-{t:'For Bigger Joyrides',y:2013,g:'Action',r:7.0,d:'15 s',img:G+'images/ForBiggerJoyrides.jpg',v:G+'ForBiggerJoyrides.mp4',s:'Court métrage d\'action.'},
-{t:'Subaru Outback',y:2013,g:'Action',r:6.8,d:'30 s',img:G+'images/SubaruOutbackOnStreetAndDirt.jpg',v:G+'SubaruOutbackOnStreetAndDirt.mp4',s:'Une voiture à l\'épreuve de la route et de la boue.'},
 {t:'Volkswagen GTI',y:2013,g:'Action',r:6.8,d:'30 s',img:G+'images/VolkswagenGTIReview.jpg',v:G+'VolkswagenGTIReview.mp4',s:'Présentation de la Golf GTI.'}];
 const PROPRIETAIRES=['daviddavejunior0@gmail.com','ageematondo824@gmail.com'];
 let tab='accueil';
@@ -65,8 +65,11 @@ const view=document.getElementById('view'),detail=document.getElementById('detai
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},
  set(k,v){localStorage.setItem(k,JSON.stringify(v))}};
 function all(){return [...remoteFilms,...FILMS]}
-function card(f){const d=document.createElement('div');d.className='card';d.onclick=()=>openFilm(f);
- d.innerHTML='<img class=poster loading=lazy src="'+(f.img||'')+'" onerror="this.removeAttribute(\'src\')"><b></b><small>★ '+f.r+' • '+f.y+'</small>';
+function card(f){const d=document.createElement('div');d.className='card';d.onclick=()=>openFilm(f,!!f.id);
+ d.innerHTML='<div class=posterWrap><span></span>'+(f.img?'<img loading=lazy src="'+f.img+'" onerror="this.remove()">':'')+'</div><b></b><small>★ '+f.r+' • '+f.y+'</small>';
+ d.querySelector('.posterWrap span').textContent=f.t;
+ if(f.id){const b=document.createElement('div');b.className='playBadge';b.textContent='▶';
+  d.querySelector('.posterWrap').appendChild(b)}
  d.querySelector('b').textContent=f.t;return d}
 function row(title,films){if(!films.length)return;const h=document.createElement('h3');h.textContent=title;view.appendChild(h);
  const r=document.createElement('div');r.className='row';films.forEach(f=>r.appendChild(card(f)));view.appendChild(r)}
@@ -79,6 +82,12 @@ function render(){[...document.querySelectorAll('#tabs button')].forEach(b=>b.cl
   view.innerHTML='<div class=hero><h2>'+hero.t+'</h2><div>★ '+hero.r+' • '+hero.y+' • '+hero.g+'</div><div><button class=btn id=playHero>▶ Regarder</button><button class="btn grey" id=infoHero>ℹ Infos</button></div></div>';
   document.getElementById('playHero').onclick=()=>openFilm(hero,true);
   document.getElementById('infoHero').onclick=()=>openFilm(hero);
+  const rb=document.createElement('div');rb.className='redbox';
+  rb.innerHTML='<h3>🔴 Nouveautés Pixel Movie</h3>';
+  if(remoteFilms.length){const r=document.createElement('div');r.className='row';
+   remoteFilms.forEach(f=>r.appendChild(card(f)));rb.appendChild(r)}
+  else rb.insertAdjacentHTML('beforeend','<p style="padding:0 16px;opacity:.9">Aucun film publié pour le moment. Les propriétaires peuvent en ajouter dans Publier 👑</p>');
+  view.appendChild(rb);
   row('🔥 Tendances',[...films].sort((a,b)=>b.r-a.r));
   row('🆕 Nouveautés',[...films].sort((a,b)=>b.y-a.y));
   [...new Set(films.map(f=>f.g))].forEach(g=>row(g,films.filter(f=>f.g===g)))}
