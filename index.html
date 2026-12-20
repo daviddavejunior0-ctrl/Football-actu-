@@ -94,12 +94,39 @@ function render(){[...document.querySelectorAll('#tabs button')].forEach(b=>b.cl
   grid(remoteFilms)}
  if(tab==='ajouter'){const mail=(store.get('compte',{}).email||'').toLowerCase();
  if(!PROPRIETAIRES.includes(mail)){view.innerHTML='<h3>🔒 Publication réservée</h3><p class=pad>Seuls les propriétaires de Pixel Movie peuvent publier des films. Crée ton compte dans l\'onglet Compte pour liker, commenter et suivre.</p>';return}
- view.innerHTML='<h3>Ajouter un lien vidéo 🔗</h3>'+
+ view.innerHTML='<h3>Publier un film 👑</h3>'+
+  '<input id=ytq placeholder="🔍 Chercher un film sur YouTube...">'+
+  '<div class=pad style="padding-top:0"><button class=btn id=ytBtn style="width:100%">Chercher sur YouTube</button></div>'+
+  '<div id=ytres></div><h3>Ou colle ton lien</h3>'+
   '<input id=lt placeholder="Titre du film">'+
   '<input id=lu placeholder="Colle ton lien vidéo ici">'+
   '<input id=li placeholder="Lien de l\'image (optionnel)">'+
   '<div class=pad><button class=btn id=addBtn style="width:100%">+ Ajouter et regarder</button>'+
   '<p>Liens acceptés : .mp4, .webm, .m3u8, YouTube, Vimeo, Dailymotion, Google Drive public.</p></div>';
+
+  const INSTANCES=['https://inv.nadeko.net','https://invidious.nerdvpn.de','https://invidious.privacyredirect.com','https://yt.artemislena.eu'];
+  document.getElementById('ytBtn').onclick=async()=>{
+   const q=document.getElementById('ytq').value.trim();if(!q)return alert('Écris le nom du film');
+   const box=document.getElementById('ytres');box.innerHTML='<p class=pad>Recherche sur YouTube...</p>';
+   let videos=null;
+   for(const inst of INSTANCES){try{const ctl=new AbortController();setTimeout(()=>ctl.abort(),8000);
+    const r=await fetch(inst+'/api/v1/search?q='+encodeURIComponent(q)+'&type=video',{signal:ctl.signal});
+    const j=await r.json();if(Array.isArray(j)&&j.length){videos=j;break}}catch(e){}}
+   if(!videos){box.innerHTML='<p class=pad>⚠️ YouTube ne répond pas pour le moment. Réessaie, ou colle le lien à la main en dessous.</p>';return}
+   box.innerHTML='';const g=document.createElement('div');g.className='grid';
+   videos.filter(v=>v.videoId).slice(0,18).forEach(v=>{
+    const d=document.createElement('div');d.className='card';
+    const thumb=v.videoThumbnails?.find(t=>t.quality==='medium')?.url||('https://i.ytimg.com/vi/'+v.videoId+'/mqdefault.jpg');
+    d.innerHTML='<img class=poster style="height:96px" src="'+thumb+'"><b></b><small></small>';
+    d.querySelector('b').textContent=v.title;
+    d.querySelector('small').textContent=v.author||'YouTube';
+    d.onclick=()=>{document.getElementById('lt').value=v.title;
+     document.getElementById('lu').value='https://www.youtube.com/watch?v='+v.videoId;
+     document.getElementById('li').value='https://i.ytimg.com/vi/'+v.videoId+'/hqdefault.jpg';
+     document.getElementById('lt').scrollIntoView({behavior:'smooth'});
+     alert('✅ Lien pris ! Vérifie le titre et appuie sur Ajouter et regarder pour publier.')};
+    g.appendChild(d)});
+   box.appendChild(g)};
   document.getElementById('addBtn').onclick=async()=>{
    const u=document.getElementById('lu').value.trim();if(!u)return alert('Colle d\'abord un lien vidéo');
    const f={t:document.getElementById('lt').value.trim()||'Ma vidéo',y:new Date().getFullYear(),
