@@ -55,34 +55,33 @@ async function openArticle(x){const r=document.getElementById('reader');r.classL
   body.appendChild(p)}}
 
 
-const LEAGUES=[['Premier League',4328],['Liga',4335],['Serie A',4332],['Bundesliga',4331],['Ligue 1',4334],['Champions League',4480]];
+const LEAGUES=[['Premier League','eng.1'],['Liga','esp.1'],['Serie A','ita.1'],['Bundesliga','ger.1'],['Ligue 1','fra.1'],['Champions League','uefa.champions']];
 async function loadScores(){[...tabs.children].forEach((b,j)=>b.className=j===2?'on':'');
  document.getElementById('q').style.display='none';statusEl.textContent='Chargement des scores...';list.innerHTML='';
- const today=new Date().toISOString().slice(0,10);
- try{const r=await fetch('https://www.thesportsdb.com/api/v1/json/3/eventsday.php?d='+today+'&s=Soccer');
- const j=await r.json();const ev=(j.events||[]).filter(e=>LEAGUES.some(l=>l[1]==e.idLeague));
- statusEl.textContent=ev.length?'Matchs du jour':'Aucun match aujourd\'hui dans ces championnats.';
- let lastLeague='';
- ev.sort((a,b)=>a.strLeague.localeCompare(b.strLeague)).forEach(e=>{
-  if(e.strLeague!==lastLeague){lastLeague=e.strLeague;const h=document.createElement('h3');h.textContent=e.strLeague;h.style.color='#86efac';list.appendChild(h)}
-  const d=document.createElement('div');d.className='card';
-  const score=(e.intHomeScore==null?' - ':(e.intHomeScore+' - '+e.intAwayScore));
-  const time=e.strTime?e.strTime.slice(0,5):'';
-  d.innerHTML='';const b=document.createElement('b');b.textContent=e.strHomeTeam+'  '+score+'  '+e.strAwayTeam;
-  const m=document.createElement('div');m.className='meta';m.textContent=(e.strStatus||'')+' '+time;
-  d.append(b,m);list.appendChild(d)});
+ let total=0;
+ for(const [name,code] of LEAGUES){
+  try{const r=await fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+code+'/scoreboard');
+  const j=await r.json();const ev=j.events||[];if(!ev.length)continue;total+=ev.length;
+  const h=document.createElement('h3');h.textContent=name;h.style.color='#86efac';list.appendChild(h);
+  ev.forEach(e=>{const c=e.competitions[0],home=c.competitors.find(x=>x.homeAway==='home'),away=c.competitors.find(x=>x.homeAway==='away');
+   const d=document.createElement('div');d.className='card';
+   const b=document.createElement('b');b.textContent=home.team.displayName+'  '+home.score+' - '+away.score+'  '+away.team.displayName;
+   const m=document.createElement('div');m.className='meta';m.textContent=e.status.type.detail||'';
+   d.append(b,m);list.appendChild(d)})}catch(e){}}
+ statusEl.textContent=total?'Matchs du jour':'Aucun match aujourd\'hui dans ces championnats.';
  const h=document.createElement('h3');h.textContent='Classements';h.style.color='#86efac';list.appendChild(h);
  LEAGUES.forEach(l=>{const btn=document.createElement('button');btn.textContent=l[0];btn.style.margin='4px';
-  btn.onclick=()=>loadTable(l[1],l[0]);list.appendChild(btn)});
- }catch(e){statusEl.textContent='Scores indisponibles, réessaie.'}}
-async function loadTable(id,name){statusEl.textContent='Classement '+name+'...';
- try{const r=await fetch('https://www.thesportsdb.com/api/v1/json/3/lookuptable.php?l='+id+'&s=2026-2027');
- const j=await r.json();const rows=j.table||[];
+  btn.onclick=()=>loadTable(l[1],l[0]);list.appendChild(btn)})}
+async function loadTable(code,name){statusEl.textContent='Classement '+name+'...';
+ try{const r=await fetch('https://site.api.espn.com/apis/v2/sports/soccer/'+code+'/standings');
+ const j=await r.json();const entries=j.children?.[0]?.standings?.entries||j.standings?.entries||[];
  list.querySelectorAll('.trow').forEach(x=>x.remove());
- rows.forEach(t=>{const d=document.createElement('div');d.className='card trow';
-  d.textContent=t.intRank+'. '+t.strTeam+' — '+t.intPoints+' pts ('+t.intPlayed+' matchs)';
+ entries.forEach((t,i)=>{const pts=t.stats.find(x=>x.name==='points')?.value??'';
+  const played=t.stats.find(x=>x.name==='gamesPlayed')?.value??'';
+  const d=document.createElement('div');d.className='card trow';
+  d.textContent=(i+1)+'. '+t.team.displayName+' — '+pts+' pts ('+played+' matchs)';
   list.appendChild(d)});
- statusEl.textContent=rows.length?'Classement '+name:'Classement pas encore disponible.'}
+ statusEl.textContent=entries.length?'Classement '+name:'Classement pas encore disponible.'}
  catch(e){statusEl.textContent='Classement indisponible.'}}
 
 load(0);setInterval(()=>load(cur),300000);
