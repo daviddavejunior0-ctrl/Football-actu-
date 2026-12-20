@@ -17,17 +17,13 @@ input{width:100%;padding:14px;border-radius:14px;border:1px solid #1e4d33;backgr
 <main><input id="q" type="search" placeholder="Chercher un club, un joueur..."><div id="status">Chargement des actus...</div><div id="list"></div></main><section id='reader' class='hidden'><button class='back' onclick="closeArticle()">← Retour</button><h2 id='rtitle'></h2><div class='meta' id='rmeta'></div><div id='rbody'><p>Chargement de l'article...</p></div><p><a id='rlink' target='_blank' style='color:#86efac'>Ouvrir sur le site source</a></p></section>
 <script>
 const CATS=[
- ['Actus','football'],
- ['Transferts','football transfert mercato'],
- ['RDC','football RDC Léopards TP Mazembe Vita Club'],
- ['Champions','Ligue des Champions football'],
- ['Premier League','Premier League football'],
- ['Liga','La Liga football Real Madrid Barcelone'],
- ['Ligue 1','Ligue 1 football PSG Marseille']
+ ['Actu','football'],
+ ['Mercato','football transfert mercato international signature']
 ];
 let cur=0,items=[];
 const tabs=document.getElementById('tabs'),list=document.getElementById('list'),statusEl=document.getElementById('status');
 CATS.forEach((c,i)=>{const b=document.createElement('button');b.textContent=c[0];b.onclick=()=>load(i);tabs.appendChild(b)});
+const sb=document.createElement('button');sb.textContent='Scores';sb.onclick=loadScores;tabs.appendChild(sb);
 function ago(d){const m=Math.floor((Date.now()-new Date(d))/60000);if(m<60)return 'il y a '+Math.max(m,1)+' min';const h=Math.floor(m/60);if(h<24)return 'il y a '+h+' h';return 'il y a '+Math.floor(h/24)+' j'}
 function render(){const q=document.getElementById('q').value.toLowerCase();list.innerHTML='';
  items.filter(x=>x.title.toLowerCase().includes(q)).forEach(x=>{const a=document.createElement('a');a.className='card';a.href='#';a.onclick=e=>{e.preventDefault();openArticle(x)};
@@ -35,7 +31,7 @@ function render(){const q=document.getElementById('q').value.toLowerCase();list.
  a.append(b,m);list.appendChild(a)});
  statusEl.textContent=items.length?'':'Aucune actu trouvée, vérifie ta connexion.'}
 document.getElementById('q').oninput=render;
-async function load(i){cur=i;[...tabs.children].forEach((b,j)=>b.className=j===i?'on':'');statusEl.textContent='Chargement...';list.innerHTML='';
+async function load(i){document.getElementById('q').style.display='';cur=i;[...tabs.children].forEach((b,j)=>b.className=j===i?'on':'');statusEl.textContent='Chargement...';list.innerHTML='';
  const rss='https://news.google.com/rss/search?q='+encodeURIComponent(CATS[i][1])+'&hl=fr&gl=CD&ceid=CD:fr';
  try{const r=await fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(rss));
  const j=await r.json();items=j.items||[];render()}
@@ -57,6 +53,37 @@ async function openArticle(x){const r=document.getElementById('reader');r.classL
  catch(e){body.innerHTML='';const p=document.createElement('p');
   p.textContent=desc&&desc.length>40?desc:'Le site source bloque la lecture intégrée pour cet article. Appuie sur le lien ci-dessous pour le lire en entier.';
   body.appendChild(p)}}
+
+
+const LEAGUES=[['Premier League',4328],['Liga',4335],['Serie A',4332],['Bundesliga',4331],['Ligue 1',4334],['Champions League',4480]];
+async function loadScores(){[...tabs.children].forEach((b,j)=>b.className=j===2?'on':'');
+ document.getElementById('q').style.display='none';statusEl.textContent='Chargement des scores...';list.innerHTML='';
+ const today=new Date().toISOString().slice(0,10);
+ try{const r=await fetch('https://www.thesportsdb.com/api/v1/json/3/eventsday.php?d='+today+'&s=Soccer');
+ const j=await r.json();const ev=(j.events||[]).filter(e=>LEAGUES.some(l=>l[1]==e.idLeague));
+ statusEl.textContent=ev.length?'Matchs du jour':'Aucun match aujourd\'hui dans ces championnats.';
+ let lastLeague='';
+ ev.sort((a,b)=>a.strLeague.localeCompare(b.strLeague)).forEach(e=>{
+  if(e.strLeague!==lastLeague){lastLeague=e.strLeague;const h=document.createElement('h3');h.textContent=e.strLeague;h.style.color='#86efac';list.appendChild(h)}
+  const d=document.createElement('div');d.className='card';
+  const score=(e.intHomeScore==null?' - ':(e.intHomeScore+' - '+e.intAwayScore));
+  const time=e.strTime?e.strTime.slice(0,5):'';
+  d.innerHTML='';const b=document.createElement('b');b.textContent=e.strHomeTeam+'  '+score+'  '+e.strAwayTeam;
+  const m=document.createElement('div');m.className='meta';m.textContent=(e.strStatus||'')+' '+time;
+  d.append(b,m);list.appendChild(d)});
+ const h=document.createElement('h3');h.textContent='Classements';h.style.color='#86efac';list.appendChild(h);
+ LEAGUES.forEach(l=>{const btn=document.createElement('button');btn.textContent=l[0];btn.style.margin='4px';
+  btn.onclick=()=>loadTable(l[1],l[0]);list.appendChild(btn)});
+ }catch(e){statusEl.textContent='Scores indisponibles, réessaie.'}}
+async function loadTable(id,name){statusEl.textContent='Classement '+name+'...';
+ try{const r=await fetch('https://www.thesportsdb.com/api/v1/json/3/lookuptable.php?l='+id+'&s=2026-2027');
+ const j=await r.json();const rows=j.table||[];
+ list.querySelectorAll('.trow').forEach(x=>x.remove());
+ rows.forEach(t=>{const d=document.createElement('div');d.className='card trow';
+  d.textContent=t.intRank+'. '+t.strTeam+' — '+t.intPoints+' pts ('+t.intPlayed+' matchs)';
+  list.appendChild(d)});
+ statusEl.textContent=rows.length?'Classement '+name:'Classement pas encore disponible.'}
+ catch(e){statusEl.textContent='Classement indisponible.'}}
 
 load(0);setInterval(()=>load(cur),300000);
 </script></body></html>
