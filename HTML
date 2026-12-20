@@ -1,0 +1,43 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FOOT ACTU</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial;background:#07130d;color:#fff}
+header{position:sticky;top:0;background:#0b2417;padding:16px;z-index:5;border-bottom:3px solid #22c55e}
+h1{margin:0;font-size:28px}h1 span{color:#22c55e}.sub{opacity:.75;font-size:13px}
+nav{display:flex;gap:8px;overflow:auto;padding:12px;background:#0b2417;position:sticky;top:78px;z-index:5}
+button{border:0;border-radius:999px;padding:10px 16px;font-weight:800;background:#173d29;color:#fff;white-space:nowrap}
+button.on{background:#22c55e;color:#04150a}
+main{padding:14px;max-width:760px;margin:auto}
+.card{display:block;background:#102a1c;border:1px solid #1e4d33;border-radius:18px;padding:16px;margin:0 0 12px;color:#fff;text-decoration:none}
+.card b{font-size:17px;line-height:1.35}.meta{color:#86efac;font-size:12px;margin-top:8px}
+#status{text-align:center;opacity:.8;padding:20px}
+input{width:100%;padding:14px;border-radius:14px;border:1px solid #1e4d33;background:#102a1c;color:#fff;font-size:16px;margin-bottom:12px}
+</style></head><body>
+<header><h1>FOOT <span>ACTU</span> ⚽</h1><div class="sub">Actus, transferts et résultats en direct des sources</div></header>
+<nav id="tabs"></nav>
+<main><input id="q" type="search" placeholder="Chercher un club, un joueur..."><div id="status">Chargement des actus...</div><div id="list"></div></main>
+<script>
+const CATS=[
+ ['Actus','football'],
+ ['Transferts','football transfert mercato'],
+ ['RDC','football RDC Léopards TP Mazembe Vita Club'],
+ ['Champions','Ligue des Champions football'],
+ ['Premier League','Premier League football'],
+ ['Liga','La Liga football Real Madrid Barcelone'],
+ ['Ligue 1','Ligue 1 football PSG Marseille']
+];
+let cur=0,items=[];
+const tabs=document.getElementById('tabs'),list=document.getElementById('list'),statusEl=document.getElementById('status');
+CATS.forEach((c,i)=>{const b=document.createElement('button');b.textContent=c[0];b.onclick=()=>load(i);tabs.appendChild(b)});
+function ago(d){const m=Math.floor((Date.now()-new Date(d))/60000);if(m<60)return 'il y a '+Math.max(m,1)+' min';const h=Math.floor(m/60);if(h<24)return 'il y a '+h+' h';return 'il y a '+Math.floor(h/24)+' j'}
+function render(){const q=document.getElementById('q').value.toLowerCase();list.innerHTML='';
+ items.filter(x=>x.title.toLowerCase().includes(q)).forEach(x=>{const a=document.createElement('a');a.className='card';a.href=x.link;a.target='_blank';
+ const b=document.createElement('b');b.textContent=x.title;const m=document.createElement('div');m.className='meta';m.textContent=(x.author||'Source')+' • '+ago(x.pubDate);
+ a.append(b,m);list.appendChild(a)});
+ statusEl.textContent=items.length?'':'Aucune actu trouvée, vérifie ta connexion.'}
+document.getElementById('q').oninput=render;
+async function load(i){cur=i;[...tabs.children].forEach((b,j)=>b.className=j===i?'on':'');statusEl.textContent='Chargement...';list.innerHTML='';
+ const rss='https://news.google.com/rss/search?q='+encodeURIComponent(CATS[i][1])+'&hl=fr&gl=CD&ceid=CD:fr';
+ try{const r=await fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(rss));
+ const j=await r.json();items=j.items||[];render()}
+ catch(e){statusEl.textContent='Connexion impossible, réessaie.'}}
+load(0);setInterval(()=>load(cur),300000);
+</script></body></html>
