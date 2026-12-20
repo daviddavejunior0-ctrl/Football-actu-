@@ -10,10 +10,11 @@ main{padding:14px;max-width:760px;margin:auto}
 .card b{font-size:17px;line-height:1.35}.meta{color:#86efac;font-size:12px;margin-top:8px}
 #status{text-align:center;opacity:.8;padding:20px}
 input{width:100%;padding:14px;border-radius:14px;border:1px solid #1e4d33;background:#102a1c;color:#fff;font-size:16px;margin-bottom:12px}
+#reader{position:fixed;inset:0;background:#07130d;overflow:auto;padding:18px;z-index:20}.hidden{display:none}#reader p{line-height:1.65;font-size:17px}.back{background:#22c55e;color:#04150a}
 </style></head><body>
 <header><h1>FOOT <span>ACTU</span> ⚽</h1><div class="sub">Actus, transferts et résultats en direct des sources</div></header>
 <nav id="tabs"></nav>
-<main><input id="q" type="search" placeholder="Chercher un club, un joueur..."><div id="status">Chargement des actus...</div><div id="list"></div></main>
+<main><input id="q" type="search" placeholder="Chercher un club, un joueur..."><div id="status">Chargement des actus...</div><div id="list"></div></main><section id='reader' class='hidden'><button class='back' onclick="document.getElementById('reader').classList.add('hidden')">← Retour</button><h2 id='rtitle'></h2><div class='meta' id='rmeta'></div><div id='rbody'><p>Chargement de l'article...</p></div><p><a id='rlink' target='_blank' style='color:#86efac'>Ouvrir sur le site source</a></p></section>
 <script>
 const CATS=[
  ['Actus','football'],
@@ -29,7 +30,7 @@ const tabs=document.getElementById('tabs'),list=document.getElementById('list'),
 CATS.forEach((c,i)=>{const b=document.createElement('button');b.textContent=c[0];b.onclick=()=>load(i);tabs.appendChild(b)});
 function ago(d){const m=Math.floor((Date.now()-new Date(d))/60000);if(m<60)return 'il y a '+Math.max(m,1)+' min';const h=Math.floor(m/60);if(h<24)return 'il y a '+h+' h';return 'il y a '+Math.floor(h/24)+' j'}
 function render(){const q=document.getElementById('q').value.toLowerCase();list.innerHTML='';
- items.filter(x=>x.title.toLowerCase().includes(q)).forEach(x=>{const a=document.createElement('a');a.className='card';a.href=x.link;a.target='_blank';
+ items.filter(x=>x.title.toLowerCase().includes(q)).forEach(x=>{const a=document.createElement('a');a.className='card';a.href='#';a.onclick=e=>{e.preventDefault();openArticle(x)};
  const b=document.createElement('b');b.textContent=x.title;const m=document.createElement('div');m.className='meta';m.textContent=(x.author||'Source')+' • '+ago(x.pubDate);
  a.append(b,m);list.appendChild(a)});
  statusEl.textContent=items.length?'':'Aucune actu trouvée, vérifie ta connexion.'}
@@ -39,5 +40,22 @@ async function load(i){cur=i;[...tabs.children].forEach((b,j)=>b.className=j===i
  try{const r=await fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(rss));
  const j=await r.json();items=j.items||[];render()}
  catch(e){statusEl.textContent='Connexion impossible, réessaie.'}}
+
+async function openArticle(x){const r=document.getElementById('reader');r.classList.remove('hidden');r.scrollTop=0;
+ document.getElementById('rtitle').textContent=x.title;
+ document.getElementById('rmeta').textContent=(x.author||'Source')+' • '+ago(x.pubDate);
+ document.getElementById('rlink').href=x.link;
+ const body=document.getElementById('rbody');body.innerHTML='<p>Chargement de l\'article...</p>';
+ const desc=(x.description||'').replace(/<[^>]+>/g,'').trim();
+ try{const res=await fetch('https://api.allorigins.win/raw?url='+encodeURIComponent(x.link));
+  const doc=new DOMParser().parseFromString(await res.text(),'text/html');
+  const ps=[...doc.querySelectorAll('article p, main p, p')].map(p=>p.textContent.trim()).filter(t=>t.length>60);
+  const uniq=[...new Set(ps)].slice(0,30);
+  if(uniq.length<2)throw 0;
+  body.innerHTML='';uniq.forEach(t=>{const p=document.createElement('p');p.textContent=t;body.appendChild(p)})}
+ catch(e){body.innerHTML='';const p=document.createElement('p');
+  p.textContent=desc&&desc.length>40?desc:'Le site source bloque la lecture intégrée pour cet article. Appuie sur le lien ci-dessous pour le lire en entier.';
+  body.appendChild(p)}}
+
 load(0);setInterval(()=>load(cur),300000);
 </script></body></html>
