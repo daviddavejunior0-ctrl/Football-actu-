@@ -5,7 +5,7 @@ import {getFirestore,collection,addDoc,onSnapshot,doc,updateDoc,deleteDoc,arrayU
 const firebaseConfig={apiKey:"AIzaSyA7yuZJXQwfbpCLtD6M2472OrF10QMBiSM",authDomain:"pixel-movie-d41e6.firebaseapp.com",projectId:"pixel-movie-d41e6",storageBucket:"pixel-movie-d41e6.firebasestorage.app",messagingSenderId:"325859623208",appId:"1:325859623208:web:fbb48defdfaf0fb830501d",measurementId:"G-R35XJ4C0T2"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 const PROPRIETAIRES=['daviddavejunior0@gmail.com','ageematondo824@gmail.com'];
-let user=null,remoteFilms=[],archiveFilms=[],tab='accueil';
+let user=null,remoteFilms=[],archiveFilms=[],masques=new Set(),tab='accueil';
 const view=document.getElementById('view'),detail=document.getElementById('detail');
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){localStorage.setItem(k,JSON.stringify(v))}};
 onAuthStateChanged(auth,u=>{user=u;
@@ -14,26 +14,30 @@ onAuthStateChanged(auth,u=>{user=u;
 onSnapshot(query(collection(db,'films'),orderBy('date','desc')),
  snap=>{remoteFilms=snap.docs.map(d=>({id:d.id,...d.data()}));render()},e=>console.log(e));
 async function detectFilms(){
- const genres=[['Horreur','collection:feature_films AND (subject:horror OR subject:horreur)'],
- ['Action','collection:feature_films AND (subject:action OR subject:adventure)'],
- ['Dessin animé','collection:animationandcartoons'],
- ['Série','collection:television'],
- ['Film complet','collection:feature_films']];
+ const genres=[['Horreur','collection:feature_films AND year:[1990 TO 2026] AND (subject:horror OR subject:horreur)'],
+ ['Action','collection:feature_films AND year:[1990 TO 2026] AND (subject:action OR subject:adventure)'],
+ ['Dessin animé','collection:animationandcartoons AND year:[1990 TO 2026]'],
+ ['Série','collection:television AND year:[1990 TO 2026]'],
+ ['Film complet','collection:feature_films AND year:[1990 TO 2026]']];
  const out=[];
  for(const [genre,q] of genres){try{
-  const url='https://archive.org/advancedsearch.php?q='+encodeURIComponent(q+' AND mediatype:movies')+'&fl[]=identifier&fl[]=title&fl[]=year&fl[]=runtime&fl[]=downloads&rows=40&sort[]=downloads+desc&output=json';
+  const url='https://archive.org/advancedsearch.php?q='+encodeURIComponent(q+' AND mediatype:movies')+'&fl[]=identifier&fl[]=title&fl[]=year&fl[]=runtime&fl[]=downloads&rows=50&sort[]=year+desc&output=json';
   const j=await (await fetch(url)).json();
   (j.response?.docs||[]).forEach(d=>{const mins=parseFloat(String(d.runtime||'').replace(',','.'));
-   if(mins&&mins<55)return;
+   if(!mins||mins<57)return;
+   if(!d.year||+d.year<1990)return;
    out.push({id:'arc_'+d.identifier,archive:d.identifier,t:d.title||'Film',y:d.year||'',g:genre,r:'-',
     d:mins?Math.round(mins)+' min':'1h+',img:'https://archive.org/services/img/'+d.identifier,v:'',
     s:'Film complet détecté automatiquement.'})})}catch(e){}}
  const seen=new Set();archiveFilms=out.filter(f=>!seen.has(f.archive)&&seen.add(f.archive));render()}
+onSnapshot(collection(db,'masques'),snap=>{masques=new Set(snap.docs.map(d=>d.id));render()},e=>{});
 detectFilms();
-function all(){return [...remoteFilms,...archiveFilms]}
+function all(){return [...remoteFilms,...archiveFilms.filter(f=>!masques.has(f.archive))]}
 function card(f){const d=document.createElement('div');d.className='card';
  d.onclick=()=>openFilm(f,!!f.id&&!String(f.id).startsWith('arc_'));
- d.innerHTML='<div class=posterWrap><span></span>'+(f.img?'<img loading=lazy src="'+f.img+'" onerror="this.remove()">':'')+'</div><b></b><small>'+f.g+' • '+f.y+'</small>';
+ const ytId=(f.v||'').match(/(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([\w-]{6,})/)?.[1];
+ const img=f.img||(ytId?'https://i.ytimg.com/vi/'+ytId+'/hqdefault.jpg':'');
+ d.innerHTML='<div class=posterWrap><span></span>'+(img?'<img loading=lazy src="'+img+'" onerror="this.remove()">':'')+'</div><b></b><small>'+f.g+' • '+f.y+'</small>';
  d.querySelector('.posterWrap span').textContent=f.t;d.querySelector('b').textContent=f.t;
  if(f.id&&!String(f.id).startsWith('arc_')){const b=document.createElement('div');b.className='playBadge';b.textContent='▶';
   d.querySelector('.posterWrap').appendChild(b)}return d}
@@ -52,7 +56,7 @@ function render(){[...document.querySelectorAll('#tabs button')].forEach(b=>b.cl
   else rb.insertAdjacentHTML('beforeend','<p style="padding:0 16px;opacity:.9">Aucun film publié pour le moment. Les propriétaires peuvent en ajouter dans Publier 👑</p>');
   view.appendChild(rb);
   if(!archiveFilms.length)view.insertAdjacentHTML('beforeend','<p style="text-align:center;opacity:.7;padding:20px">🔍 Détection des films complets...</p>');
-  [...new Set(archiveFilms.map(f=>f.g))].forEach(g=>row(g,archiveFilms.filter(f=>f.g===g)))}
+  [...new Set(archiveFilms.map(f=>f.g))].forEach(g=>row(g,archiveFilms.filter(f=>f.g===g&&!masques.has(f.archive))))}
  if(tab==='films'){view.innerHTML='<h3>Films</h3>';grid(films)}
  if(tab==='recherche'){view.innerHTML='<input id=q type=search placeholder="Chercher un film..."><div id=res></div>';
   const q=document.getElementById('q'),res=document.getElementById('res');
@@ -95,14 +99,13 @@ function render(){[...document.querySelectorAll('#tabs button')].forEach(b=>b.cl
     d.querySelector('b').textContent=v.title;d.querySelector('small').textContent=v.author||'YouTube';
     d.onclick=()=>{document.getElementById('lt').value=v.title;
      document.getElementById('lu').value='https://www.youtube.com/watch?v='+v.videoId;
-     document.getElementById('li').value='https://i.ytimg.com/vi/'+v.videoId+'/hqdefault.jpg';
      document.getElementById('lt').scrollIntoView({behavior:'smooth'});
      alert('✅ Lien pris ! Appuie sur Publier le film.')};g.appendChild(d)});
    box.appendChild(g)};
   document.getElementById('addBtn').onclick=async()=>{
    const u=document.getElementById('lu').value.trim();if(!u)return alert('Colle d\'abord un lien vidéo');
    const f={t:document.getElementById('lt').value.trim()||'Mon film',y:new Date().getFullYear(),g:'Mes liens',r:'-',d:'',
-    img:document.getElementById('li').value.trim(),v:u,s:'Film publié par Pixel Movie.'};
+    img:(u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([\w-]{6,})/)?'https://i.ytimg.com/vi/'+u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([\w-]{6,})/)[1]+'/hqdefault.jpg':''),v:u,s:'Film publié par Pixel Movie.'};
    try{await addDoc(collection(db,'films'),{...f,likes:[],suivis:[],commentaires:[],publiePar:user.email,date:serverTimestamp()});
     alert('Film publié ! Tout le monde le voit dans la case rouge.');tab='accueil';render()}
    catch(e){alert('Publication refusée : '+e.message)}}}
@@ -120,7 +123,7 @@ function openFilm(f,autoplay){detail.classList.remove('hidden');detail.scrollTop
  detail.innerHTML='<div id=zone></div><div class=pad><button class="btn grey" id=back>← Retour</button><h2></h2>'+
  '<div><span class=chip>'+f.y+'</span><span class=chip>'+f.g+'</span>'+(f.d?'<span class=chip>'+f.d+'</span>':'')+'</div><p></p>'+
  '<button class=btn id=play>▶ Regarder</button><button class="btn grey" id=fav>'+(isFav?'❤️ Dans ma liste':'+ Ma Liste')+'</button>'+
- (isRemote&&owner?'<div><button class="btn grey" id=del style="background:#7f1d1d">🗑 Supprimer cette vidéo</button></div>':'')+
+ ((isRemote||f.archive)&&owner?'<div><button class="btn grey" id=del style="background:#7f1d1d">🗑 Supprimer cette vidéo</button></div>':'')+
  '<div style="margin-top:14px"><button class="btn grey" id=like>🤍 J\'aime</button><button class="btn grey" id=suivre>🔔 Suivre</button></div>'+
  '<h3 style="margin-left:0">Commentaires 💬</h3><div id=coms></div>'+
  '<input id=comIn placeholder="Écris un commentaire..." style="margin:10px 0;width:100%"><button class=btn id=comBtn>Envoyer</button>'+
@@ -132,7 +135,9 @@ function openFilm(f,autoplay){detail.classList.remove('hidden');detail.scrollTop
   e.target.textContent=fav.includes(f.t)?'❤️ Dans ma liste':'+ Ma Liste'};
  const delBtn=document.getElementById('del');
  if(delBtn)delBtn.onclick=async()=>{if(!confirm('Supprimer définitivement ce film pour tout le monde ?'))return;
-  try{await deleteDoc(doc(db,'films',f.id));detail.classList.add('hidden');detail.innerHTML='';render();alert('Vidéo supprimée.')}
+  try{if(isRemote)await deleteDoc(doc(db,'films',f.id));
+   else{const {setDoc}=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+    await setDoc(doc(db,'masques',f.archive),{par:user.email,date:Date.now()});masques.add(f.archive)}detail.classList.add('hidden');detail.innerHTML='';render();alert('Vidéo supprimée.')}
   catch(e){alert('Suppression refusée : '+e.message)}};
  const compte=store.get('compte',null);
  const likes=isRemote?(f.likes||[]):store.get('likes',[]),suivis=isRemote?(f.suivis||[]):store.get('suivis',[]);
