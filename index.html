@@ -14,20 +14,24 @@ onAuthStateChanged(auth,u=>{user=u;
 onSnapshot(query(collection(db,'films'),orderBy('date','desc')),
  snap=>{remoteFilms=snap.docs.map(d=>({id:d.id,...d.data()}));render()},e=>console.log(e));
 async function detectFilms(){
- const genres=[['Horreur','collection:feature_films AND year:[1990 TO 2026] AND (subject:horror OR subject:horreur)'],
- ['Action','collection:feature_films AND year:[1990 TO 2026] AND (subject:action OR subject:adventure)'],
- ['Dessin animé','collection:animationandcartoons AND year:[1990 TO 2026]'],
- ['Série','collection:television AND year:[1990 TO 2026]'],
- ['Film complet','collection:feature_films AND year:[1990 TO 2026]']];
+ const genres=[['Horreur','collection:feature_films AND (subject:horror OR subject:horreur)'],
+ ['Action','collection:feature_films AND (subject:action OR subject:adventure)'],
+ ['Dessin animé','collection:animationandcartoons'],
+ ['Série','collection:television'],
+ ['Film complet','collection:feature_films']];
  const out=[];
  for(const [genre,q] of genres){try{
-  const url='https://archive.org/advancedsearch.php?q='+encodeURIComponent(q+' AND mediatype:movies')+'&fl[]=identifier&fl[]=title&fl[]=year&fl[]=runtime&fl[]=downloads&rows=50&sort[]=year+desc&output=json';
+  const url='https://archive.org/advancedsearch.php?q='+encodeURIComponent(q+' AND mediatype:movies')+'&fl[]=identifier&fl[]=title&fl[]=year&fl[]=runtime&fl[]=downloads&rows=100&sort[]=downloads+desc&output=json';
   const j=await (await fetch(url)).json();
-  (j.response?.docs||[]).forEach(d=>{const mins=parseFloat(String(d.runtime||'').replace(',','.'));
-   if(!mins||mins<57)return;
+  (j.response?.docs||[]).forEach(d=>{let mins=0;const rt=String(d.runtime||'').trim();
+   if(rt.includes(':')){const parts=rt.split(':').map(Number);
+    mins=parts.length===3?parts[0]*60+parts[1]:parts[0]}
+   else mins=parseFloat(rt.replace(',','.'))||0;
+   if(mins>600)mins=Math.round(mins/60);
+   if(mins&&mins<57)return;
    if(!d.year||+d.year<1990)return;
    out.push({id:'arc_'+d.identifier,archive:d.identifier,t:d.title||'Film',y:d.year||'',g:genre,r:'-',
-    d:mins?Math.round(mins)+' min':'1h+',img:'https://archive.org/services/img/'+d.identifier,v:'',
+    d:mins?Math.round(mins)+' min':'Film complet',img:'https://archive.org/services/img/'+d.identifier,v:'',
     s:'Film complet détecté automatiquement.'})})}catch(e){}}
  const seen=new Set();archiveFilms=out.filter(f=>!seen.has(f.archive)&&seen.add(f.archive));render()}
 onSnapshot(collection(db,'masques'),snap=>{masques=new Set(snap.docs.map(d=>d.id));render()},e=>{});
