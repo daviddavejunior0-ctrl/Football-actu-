@@ -1,10 +1,37 @@
-<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Pixel Movie</title><style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}body{margin:0;font-family:system-ui,Arial;background:#08080d;color:#fff;padding-bottom:86px}header{position:fixed;top:0;left:0;right:0;z-index:9;padding:14px 16px;background:linear-gradient(180deg,#000c,transparent);pointer-events:none}h1{margin:0;font-size:24px;text-shadow:0 2px 10px #000}h1 span{color:#e50914}.hero{height:58vh;background:linear-gradient(180deg,transparent 40%,#08080d),url('https://i.ytimg.com/vi/eRsGy_CvkqQ/maxresdefault.jpg') center/cover;display:flex;flex-direction:column;justify-content:flex-end;padding:20px}.hero h2{font-size:42px;margin:0;text-shadow:0 3px 14px #000}.btn{border:0;border-radius:12px;padding:13px 24px;font-weight:900;font-size:16px;background:#e50914;color:#fff;margin:14px 8px 0 0}.btn.grey{background:#ffffff2b}h3{margin:26px 16px 12px;font-size:19px}.redbox{margin:18px 12px 4px;padding:6px 0 16px;border-radius:20px;background:linear-gradient(160deg,#e50914,#7f1d1d);box-shadow:0 12px 30px #e5091433}.redbox h3{margin-top:14px}.row{display:flex;gap:12px;overflow-x:auto;padding:2px 16px 6px;scrollbar-width:none}.row::-webkit-scrollbar{display:none}.card{flex:0 0 122px;cursor:pointer}.posterWrap{width:122px;height:178px;border-radius:14px;background:linear-gradient(160deg,#3b0764,#e50914);display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;font-weight:900;box-shadow:0 8px 20px #000a;position:relative;overflow:hidden}.posterWrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}.playBadge{position:absolute;right:8px;bottom:8px;width:34px;height:34px;border-radius:50%;background:#e50914;display:flex;align-items:center;justify-content:center;z-index:2;box-shadow:0 4px 12px #000a}.card b{display:block;font-size:13px;margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.card small{color:#f5c518;font-size:12px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 12px;padding:6px 16px 16px}.grid .card{min-width:0}.grid .posterWrap{width:100%;height:152px}nav{position:fixed;bottom:0;left:0;right:0;background:#101017f5;display:flex;z-index:10;border-top:1px solid #ffffff1a}nav button{flex:1;background:none;border:0;color:#8a8a96;padding:10px 2px 8px;font-size:11px;font-weight:700;line-height:1.5}nav button.on{color:#fff}nav button.on::before{content:'';display:block;width:22px;height:3px;border-radius:3px;background:#e50914;margin:0 auto 3px}input{width:calc(100% - 32px);margin:10px 16px;padding:15px 16px;border-radius:14px;border:1px solid #ffffff22;background:#17171f;color:#fff;font-size:16px;outline:none}input:focus{border-color:#e50914}main{padding-top:56px}main:has(.hero){padding-top:0}#detail{position:fixed;inset:0;background:#08080d;overflow:auto;z-index:20;padding-bottom:40px}.hidden{display:none}#player{width:100%;aspect-ratio:16/9;background:#000;border:0;display:block}.pad{padding:16px}.pad p{line-height:1.65;opacity:.92}.chip{display:inline-block;background:#1e1e28;border:1px solid #ffffff1a;border-radius:999px;padding:6px 13px;margin:3px;font-size:13px}.com{display:flex;gap:10px;margin:12px 0}.com .ava{flex:0 0 38px;width:38px;height:38px;border-radius:50%;background:linear-gradient(160deg,#e50914,#7f1d1d);display:flex;align-items:center;justify-content:center;font-weight:900}.com .bulle{background:#17171f;border:1px solid #ffffff14;border-radius:4px 14px 14px 14px;padding:10px 13px;flex:1;min-width:0}.com .bulle small{color:#8a8a96;margin-left:8px}.com .bulle div{margin-top:3px;line-height:1.45;word-wrap:break-word}</style></head><body><header><h1>Pixel <span>Movie</span> 🎬</h1></header><main id="view"></main><nav id="tabs"></nav><section id="detail" class="hidden"></section><script type="module">
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Pixel Movie</title><link rel="preconnect" href="https://www.youtube.com"><link rel="preconnect" href="https://i.ytimg.com"><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+body{margin:0;font-family:system-ui,Arial;background:#0a0a0f;color:#fff;padding-bottom:78px}
+header{position:sticky;top:0;z-index:9;background:linear-gradient(180deg,#000d,#0000);padding:16px}
+h1{margin:0;font-size:26px}h1 span{color:#e50914}
+.hero{height:52vh;background:linear-gradient(180deg,transparent,#0a0a0f),url('https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/Sintel.jpg') center/cover;display:flex;flex-direction:column;justify-content:flex-end;padding:20px;margin-top:-70px}
+.hero h2{font-size:38px;margin:0;text-shadow:0 2px 12px #000}
+.btn{border:0;border-radius:10px;padding:13px 22px;font-weight:900;font-size:16px;background:#e50914;color:#fff;margin:12px 8px 0 0}
+.btn.grey{background:#ffffff33}
+h3{margin:22px 16px 10px}
+.row{display:flex;gap:10px;overflow-x:auto;padding:0 16px;scrollbar-width:none}
+.card{flex:0 0 118px;cursor:pointer}
+.poster{width:118px;height:172px;border-radius:12px;object-fit:cover;background:linear-gradient(160deg,#3b0764,#e50914)}
+.card b{display:block;font-size:13px;margin-top:6px;line-height:1.25}
+.card small{color:#f5c518}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:16px}
+.grid .card{flex:none}.grid .poster{width:100%;height:150px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#111118f2;display:flex;z-index:10;border-top:1px solid #333}
+nav button{flex:1;background:none;border:0;color:#aaa;padding:12px 2px;font-size:12px;font-weight:700}
+nav button.on{color:#fff}
+input,select{width:calc(100% - 32px);margin:10px 16px;padding:15px;border-radius:12px;border:1px solid #444;background:#1a1a24;color:#fff;font-size:16px}
+#detail{position:fixed;inset:0;background:#0a0a0f;overflow:auto;z-index:20;padding-bottom:40px}
+.hidden{display:none}
+#player{width:100%;aspect-ratio:16/9;background:#000;border:0}
+.pad{padding:16px}.pad p{line-height:1.6;opacity:.9}
+.chip{display:inline-block;background:#262633;border-radius:999px;padding:6px 12px;margin:3px;font-size:13px}
+.com{display:flex;gap:10px;margin:12px 0}.com .ava{flex:0 0 38px;width:38px;height:38px;border-radius:50%;background:linear-gradient(160deg,#e50914,#7f1d1d);display:flex;align-items:center;justify-content:center;font-weight:900}.com .bulle{background:#17171f;border:1px solid #ffffff14;border-radius:4px 14px 14px 14px;padding:10px 13px;flex:1;min-width:0}.com .bulle small{color:#8a8a96;margin-left:8px}.com .bulle div{margin-top:3px;line-height:1.45;word-wrap:break-word}.redbox{margin:18px 12px 4px;padding:6px 0 16px;border-radius:20px;background:linear-gradient(160deg,#e50914,#7f1d1d)}.redbox h3{margin-top:14px}.playBadge{position:absolute;right:8px;bottom:8px;width:34px;height:34px;border-radius:50%;background:#e50914;display:flex;align-items:center;justify-content:center;z-index:2}</style></head><body><header><h1>Pixel <span>Movie</span></h1></header><main id="view"></main><nav id="tabs"></nav><section id="detail" class="hidden"></section><script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged,updateProfile} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,collection,addDoc,onSnapshot,doc,updateDoc,deleteDoc,arrayUnion,arrayRemove,serverTimestamp,query,orderBy} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,collection,addDoc,onSnapshot,doc,updateDoc,deleteDoc,setDoc,arrayUnion,arrayRemove,serverTimestamp,query,orderBy} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyA7yuZJXQwfbpCLtD6M2472OrF10QMBiSM",authDomain:"pixel-movie-d41e6.firebaseapp.com",projectId:"pixel-movie-d41e6",storageBucket:"pixel-movie-d41e6.firebasestorage.app",messagingSenderId:"325859623208",appId:"1:325859623208:web:fbb48defdfaf0fb830501d",measurementId:"G-R35XJ4C0T2"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 const PROPRIETAIRES=['daviddavejunior0@gmail.com','ageematondo824@gmail.com'];
+const INST=['https://inv.nadeko.net','https://invidious.nerdvpn.de','https://invidious.privacyredirect.com','https://yt.artemislena.eu'];
 let user=null,remoteFilms=[],archiveFilms=[],masques=new Set(),tab='accueil';
 const view=document.getElementById('view'),detail=document.getElementById('detail');
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){localStorage.setItem(k,JSON.stringify(v))}};
@@ -13,37 +40,40 @@ onAuthStateChanged(auth,u=>{user=u;
  else localStorage.removeItem('compte');render()});
 onSnapshot(query(collection(db,'films'),orderBy('date','desc')),
  snap=>{remoteFilms=snap.docs.map(d=>({id:d.id,...d.data()}));render()},e=>console.log(e));
-async function detectFilms(){
- const genres=[['Horreur','collection:feature_films AND (subject:horror OR subject:horreur)'],
- ['Action','collection:feature_films AND (subject:action OR subject:adventure)'],
- ['Dessin animé','collection:animationandcartoons'],
- ['Série','collection:television'],
- ['Film complet','collection:feature_films']];
- const out=[];
- for(const [genre,q] of genres){try{
-  const url='https://archive.org/advancedsearch.php?q='+encodeURIComponent(q+' AND mediatype:movies')+'&fl[]=identifier&fl[]=title&fl[]=year&fl[]=runtime&fl[]=downloads&rows=100&sort[]=downloads+desc&output=json';
-  const j=await (await fetch(url)).json();
-  (j.response?.docs||[]).forEach(d=>{let mins=0;const rt=String(d.runtime||'').trim();
-   if(rt.includes(':')){const parts=rt.split(':').map(Number);
-    mins=parts.length===3?parts[0]*60+parts[1]:parts[0]}
-   else mins=parseFloat(rt.replace(',','.'))||0;
-   if(mins>600)mins=Math.round(mins/60);
-   if(mins&&mins<57)return;
-   if(!d.year||+d.year<1990)return;
-   out.push({id:'arc_'+d.identifier,archive:d.identifier,t:d.title||'Film',y:d.year||'',g:genre,r:'-',
-    d:mins?Math.round(mins)+' min':'Film complet',img:'https://archive.org/services/img/'+d.identifier,v:'',
-    s:'Film complet détecté automatiquement.'})})}catch(e){}}
- const seen=new Set();archiveFilms=out.filter(f=>!seen.has(f.archive)&&seen.add(f.archive));render()}
 onSnapshot(collection(db,'masques'),snap=>{masques=new Set(snap.docs.map(d=>d.id));render()},e=>{});
+async function ytSearch(q){for(const inst of INST){try{const ctl=new AbortController();setTimeout(()=>ctl.abort(),5000);
+ const j=await (await fetch(inst+'/api/v1/search?q='+encodeURIComponent(q)+'&type=video&sort_by=upload_date',{signal:ctl.signal})).json();
+ if(Array.isArray(j)&&j.length)return j}catch(e){}}return []}
+function toFilm(v,genre){return {id:'yt_'+v.videoId,archive:'yt_'+v.videoId,yt:v.videoId,t:v.title||'Film',
+ y:v.published?new Date(v.published*1000).getFullYear():'',g:genre,r:'-',
+ d:Math.round(v.lengthSeconds/60)+' min',img:'https://i.ytimg.com/vi/'+v.videoId+'/hqdefault.jpg',
+ v:'https://www.youtube.com/watch?v='+v.videoId,s:'Film complet trouve sur YouTube.'}}
+async function detectFilms(){
+ const cache=store.get('detectorCache',null);
+ if(cache&&cache.films&&cache.films.length){archiveFilms=cache.films;render();
+  if(Date.now()-cache.at<3600000)return}
+ const queries=[['Action','film complet action 2024'],['Action','full movie action 2025'],['Action','film complet action 2026'],
+ ['Horreur','film complet horreur 2024'],['Horreur','full horror movie 2025'],['Horreur','film complet horreur 2026'],
+ ['Manga','film anime complet 2024'],['Manga','anime movie full 2025'],
+ ['Dessin anime','dessin anime film complet 2024'],['Dessin anime','animated movie full 2025'],
+ ['Comedie','film complet comedie 2024'],['Drame','film complet drame 2025']];
+ const seen=new Set(),out=[];
+ await Promise.all(queries.map(async ([genre,q])=>{
+  const videos=await ytSearch(q);
+  videos.forEach(v=>{if(!v.videoId||seen.has(v.videoId))return;
+   if(!v.lengthSeconds||v.lengthSeconds<3420)return;
+   if(!v.published||v.published<1704067200)return;
+   seen.add(v.videoId);out.push(toFilm(v,genre))})}));
+ if(out.length){archiveFilms=out;store.set('detectorCache',{at:Date.now(),films:out});render()}}
 detectFilms();
 function all(){return [...remoteFilms,...archiveFilms.filter(f=>!masques.has(f.archive))]}
 function card(f){const d=document.createElement('div');d.className='card';
- d.onclick=()=>openFilm(f,!!f.id&&!String(f.id).startsWith('arc_'));
+ d.onclick=()=>openFilm(f,true);
  const ytId=(f.v||'').match(/(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([\w-]{6,})/)?.[1];
  const img=f.img||(ytId?'https://i.ytimg.com/vi/'+ytId+'/hqdefault.jpg':'');
  d.innerHTML='<div class=posterWrap><span></span>'+(img?'<img loading=lazy src="'+img+'" onerror="this.remove()">':'')+'</div><b></b><small>'+f.g+' • '+f.y+'</small>';
  d.querySelector('.posterWrap span').textContent=f.t;d.querySelector('b').textContent=f.t;
- if(f.id&&!String(f.id).startsWith('arc_')){const b=document.createElement('div');b.className='playBadge';b.textContent='▶';
+ if(f.id&&!String(f.id).startsWith('yt_')){const b=document.createElement('div');b.className='playBadge';b.textContent='▶';
   d.querySelector('.posterWrap').appendChild(b)}return d}
 function row(title,films){if(!films.length)return;const h=document.createElement('h3');h.textContent=title;view.appendChild(h);
  const r=document.createElement('div');r.className='row';films.forEach(f=>r.appendChild(card(f)));view.appendChild(r)}
@@ -53,50 +83,54 @@ function grid(films){const g=document.createElement('div');g.className='grid';
 function render(){[...document.querySelectorAll('#tabs button')].forEach(b=>b.className=b.dataset.t===tab?'on':'');
  view.innerHTML='';const films=all();
  if(tab==='accueil'){
-  view.innerHTML='<div class=hero><h2>Pixel Movie</h2><div>Films complets • 1h et plus</div></div>';
-  const rb=document.createElement('div');rb.className='redbox';rb.innerHTML='<h3>🔴 Nouveautés Pixel Movie</h3>';
+  view.innerHTML='<div class=hero><h2>Pixel Movie</h2><div>Action • Horreur • Manga • 2024 et plus recent</div></div>';
+  const rb=document.createElement('div');rb.className='redbox';rb.innerHTML='<h3>Nouveautes Pixel Movie</h3>';
   if(remoteFilms.length){const r=document.createElement('div');r.className='row';
    remoteFilms.forEach(f=>r.appendChild(card(f)));rb.appendChild(r)}
-  else rb.insertAdjacentHTML('beforeend','<p style="padding:0 16px;opacity:.9">Aucun film publié pour le moment. Les propriétaires peuvent en ajouter dans Publier 👑</p>');
+  else rb.insertAdjacentHTML('beforeend','<p style="padding:0 16px;opacity:.9">Aucun film publie pour le moment.</p>');
   view.appendChild(rb);
-  if(!archiveFilms.length)view.insertAdjacentHTML('beforeend','<p style="text-align:center;opacity:.7;padding:20px">🔍 Détection des films complets...</p>');
+  if(!archiveFilms.length)view.insertAdjacentHTML('beforeend','<p style="text-align:center;opacity:.7;padding:20px">Recherche des films complets sur YouTube...</p>');
   [...new Set(archiveFilms.map(f=>f.g))].forEach(g=>row(g,archiveFilms.filter(f=>f.g===g&&!masques.has(f.archive))))}
  if(tab==='films'){view.innerHTML='<h3>Films</h3>';grid(films)}
- if(tab==='recherche'){view.innerHTML='<input id=q type=search placeholder="Chercher un film..."><div id=res></div>';
-  const q=document.getElementById('q'),res=document.getElementById('res');
-  const draw=()=>{res.innerHTML='';const g=document.createElement('div');g.className='grid';
-   films.filter(f=>f.t.toLowerCase().includes(q.value.toLowerCase())).forEach(f=>g.appendChild(card(f)));res.appendChild(g)};
-  q.oninput=draw;draw()}
- if(tab==='liste'){const fav=store.get('favoris',[]);view.innerHTML='<h3>Ma Liste ❤️</h3>';
+ if(tab==='recherche'){view.innerHTML='<input id=q type=search placeholder="Chercher un titre de film..."><div id=res><p class=pad style="opacity:.7">Ecris le titre du film, la recherche se fait sur YouTube.</p></div>';
+  const q=document.getElementById('q'),res=document.getElementById('res');let timer=null;
+  q.oninput=()=>{clearTimeout(timer);const txt=q.value.trim();if(txt.length<3)return;
+   res.innerHTML='<p class=pad>Recherche sur YouTube...</p>';
+   timer=setTimeout(async()=>{
+    const videos=await ytSearch(txt+' film complet');
+    const found=videos.filter(v=>v.videoId&&v.lengthSeconds>=3420).map(v=>toFilm(v,'Recherche'));
+    const local=films.filter(f=>f.t.toLowerCase().includes(txt.toLowerCase()));
+    const tous=[...local,...found.filter(f=>!local.some(x=>x.t===f.t))];
+    res.innerHTML='';if(!tous.length){res.innerHTML='<p class=pad>Aucun film complet trouve pour ce titre.</p>';return}
+    const g=document.createElement('div');g.className='grid';
+    tous.forEach(f=>g.appendChild(card(f)));res.appendChild(g)},700)}}
+ if(tab==='liste'){const fav=store.get('favoris',[]);view.innerHTML='<h3>Ma Liste</h3>';
   grid(films.filter(f=>fav.includes(f.t)));
-  const h=document.createElement('h3');h.textContent='Films publiés 🔴';view.appendChild(h);grid(remoteFilms)}
+  const h=document.createElement('h3');h.textContent='Films publies';view.appendChild(h);grid(remoteFilms)}
  if(tab==='compte'){const c=store.get('compte',null);
   if(c){const owner=PROPRIETAIRES.includes((c.email||'').toLowerCase());
-   view.innerHTML='<h3>Mon compte 👤</h3><div class=pad><p><b>'+c.nom+'</b><br>'+c.email+(owner?'<br><span class=chip>👑 Propriétaire, tu peux publier et supprimer</span>':'')+'</p><button class=btn id=out>Se déconnecter</button></div>';
+   view.innerHTML='<h3>Mon compte</h3><div class=pad><p><b>'+c.nom+'</b><br>'+c.email+(owner?'<br><span class=chip>Proprietaire</span>':'')+'</p><button class=btn id=out>Se deconnecter</button></div>';
    document.getElementById('out').onclick=async()=>{await signOut(auth)}}
-  else{view.innerHTML='<h3>Créer un compte / Se connecter</h3><input id=cn placeholder="Ton nom"><input id=ce type=email placeholder="Ton adresse email"><input id=cp type=password placeholder="Mot de passe">'+
-   '<div class=pad><button class=btn id=login style="width:100%">Entrer dans Pixel Movie</button><p>Avec un compte tu peux liker ❤️, commenter 💬 et suivre les films. La publication est réservée aux propriétaires.</p></div>';
+  else{view.innerHTML='<h3>Creer un compte / Se connecter</h3><input id=cn placeholder="Ton nom"><input id=ce type=email placeholder="Ton adresse email"><input id=cp type=password placeholder="Mot de passe">'+
+   '<div class=pad><button class=btn id=login style="width:100%">Entrer dans Pixel Movie</button><p>Avec un compte tu peux liker, commenter et suivre.</p></div>';
    document.getElementById('login').onclick=async()=>{
     const nom=document.getElementById('cn').value.trim(),email=document.getElementById('ce').value.trim().toLowerCase(),pass=document.getElementById('cp').value;
-    if(!nom||!email.includes('@')||pass.length<6)return alert('Nom, email valide et mot de passe de 6 caractères minimum');
+    if(!nom||!email.includes('@')||pass.length<6)return alert('Nom, email valide et mot de passe de 6 caracteres minimum');
     try{let cred;try{cred=await signInWithEmailAndPassword(auth,email,pass)}
      catch(e){cred=await createUserWithEmailAndPassword(auth,email,pass)}
      if(cred.user.displayName!==nom)await updateProfile(cred.user,{displayName:nom});
      tab='accueil';render()}catch(e){alert('Erreur : '+e.message)}}}}
  if(tab==='ajouter'){const mail=(user?.email||'').toLowerCase();
-  if(!PROPRIETAIRES.includes(mail)){view.innerHTML='<h3>🔒 Publication réservée</h3><p class=pad>Seuls les propriétaires de Pixel Movie peuvent publier des films. Crée ton compte dans l\'onglet Compte pour liker, commenter et suivre.</p>';return}
-  view.innerHTML='<h3>Publier un film 👑</h3><input id=ytq placeholder="🔍 Chercher un film sur YouTube...">'+
+  if(!PROPRIETAIRES.includes(mail)){view.innerHTML='<h3>Publication reservee</h3><p class=pad>Seuls les proprietaires peuvent publier.</p>';return}
+  view.innerHTML='<h3>Publier un film</h3><input id=ytq placeholder="Chercher un film sur YouTube...">'+
    '<div class=pad style="padding-top:0"><button class=btn id=ytBtn style="width:100%">Chercher sur YouTube</button></div><div id=ytres></div>'+
-   '<h3>Ou colle ton lien</h3><input id=lt placeholder="Titre du film"><input id=lu placeholder="Colle ton lien vidéo ici"><input id=li placeholder="Lien de l\'image (optionnel)">'+
-   '<div class=pad><button class=btn id=addBtn style="width:100%">+ Publier le film</button><p>Liens acceptés : .mp4, .webm, .m3u8, YouTube, Vimeo, Dailymotion, Google Drive public.</p></div>';
-  const INSTANCES=['https://inv.nadeko.net','https://invidious.nerdvpn.de','https://invidious.privacyredirect.com','https://yt.artemislena.eu'];
+   '<h3>Ou colle ton lien</h3><input id=lt placeholder="Titre du film"><input id=lu placeholder="Colle ton lien video ici">'+
+   '<div class=pad><button class=btn id=addBtn style="width:100%">+ Publier le film</button><p>Publie seulement des videos legales.</p></div>';
   document.getElementById('ytBtn').onclick=async()=>{
-   const q=document.getElementById('ytq').value.trim();if(!q)return alert('Écris le nom du film');
-   const box=document.getElementById('ytres');box.innerHTML='<p class=pad>Recherche sur YouTube...</p>';let videos=null;
-   for(const inst of INSTANCES){try{const ctl=new AbortController();setTimeout(()=>ctl.abort(),8000);
-    const j=await (await fetch(inst+'/api/v1/search?q='+encodeURIComponent(q)+'&type=video',{signal:ctl.signal})).json();
-    if(Array.isArray(j)&&j.length){videos=j;break}}catch(e){}}
-   if(!videos){box.innerHTML='<p class=pad>⚠️ YouTube ne répond pas pour le moment. Réessaie, ou colle le lien à la main.</p>';return}
+   const q=document.getElementById('ytq').value.trim();if(!q)return alert('Ecris le nom du film');
+   const box=document.getElementById('ytres');box.innerHTML='<p class=pad>Recherche sur YouTube...</p>';
+   const videos=await ytSearch(q);
+   if(!videos.length){box.innerHTML='<p class=pad>YouTube ne repond pas. Reessaie.</p>';return}
    box.innerHTML='';const g=document.createElement('div');g.className='grid';
    videos.filter(v=>v.videoId).slice(0,18).forEach(v=>{const d=document.createElement('div');d.className='card';
     d.innerHTML='<div class=posterWrap style="height:96px"><img src="https://i.ytimg.com/vi/'+v.videoId+'/mqdefault.jpg"></div><b></b><small></small>';
@@ -104,15 +138,16 @@ function render(){[...document.querySelectorAll('#tabs button')].forEach(b=>b.cl
     d.onclick=()=>{document.getElementById('lt').value=v.title;
      document.getElementById('lu').value='https://www.youtube.com/watch?v='+v.videoId;
      document.getElementById('lt').scrollIntoView({behavior:'smooth'});
-     alert('✅ Lien pris ! Appuie sur Publier le film.')};g.appendChild(d)});
+     alert('Lien pris ! Appuie sur Publier le film.')};g.appendChild(d)});
    box.appendChild(g)};
   document.getElementById('addBtn').onclick=async()=>{
-   const u=document.getElementById('lu').value.trim();if(!u)return alert('Colle d\'abord un lien vidéo');
+   const u=document.getElementById('lu').value.trim();if(!u)return alert('Colle d abord un lien video');
+   const m=u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([\w-]{6,})/);
    const f={t:document.getElementById('lt').value.trim()||'Mon film',y:new Date().getFullYear(),g:'Mes liens',r:'-',d:'',
-    img:(u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([\w-]{6,})/)?'https://i.ytimg.com/vi/'+u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([\w-]{6,})/)[1]+'/hqdefault.jpg':''),v:u,s:'Film publié par Pixel Movie.'};
+    img:m?'https://i.ytimg.com/vi/'+m[1]+'/hqdefault.jpg':'',v:u,s:'Film publie par Pixel Movie.'};
    try{await addDoc(collection(db,'films'),{...f,likes:[],suivis:[],commentaires:[],publiePar:user.email,date:serverTimestamp()});
-    alert('Film publié ! Tout le monde le voit dans la case rouge.');tab='accueil';render()}
-   catch(e){alert('Publication refusée : '+e.message)}}}
+    alert('Film publie !');tab='accueil';render()}
+   catch(e){alert('Publication refusee : '+e.message)}}}
  window.scrollTo(0,0)}
 function embedUrl(u){let m=u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([\w-]{6,})/);
  if(m)return 'https://www.youtube.com/embed/'+m[1]+'?autoplay=1&playsinline=1';
@@ -121,35 +156,35 @@ function embedUrl(u){let m=u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/)|yout
  m=u.match(/drive\.google\.com\/file\/d\/([\w-]+)/);if(m)return 'https://drive.google.com/file/d/'+m[1]+'/preview';
  return null}
 function openFilm(f,autoplay){detail.classList.remove('hidden');detail.scrollTop=0;
- const isRemote=f.id&&!String(f.id).startsWith('arc_');
+ const isRemote=f.id&&!String(f.id).startsWith('yt_');
  const owner=PROPRIETAIRES.includes((user?.email||'').toLowerCase());
  const fav=store.get('favoris',[]),isFav=fav.includes(f.t);
- detail.innerHTML='<div id=zone></div><div class=pad><button class="btn grey" id=back>← Retour</button><h2></h2>'+
+ detail.innerHTML='<div id=zone></div><div class=pad><button class="btn grey" id=back>Retour</button><h2></h2>'+
  '<div><span class=chip>'+f.y+'</span><span class=chip>'+f.g+'</span>'+(f.d?'<span class=chip>'+f.d+'</span>':'')+'</div><p></p>'+
- '<button class=btn id=play>▶ Regarder</button><button class="btn grey" id=fav>'+(isFav?'❤️ Dans ma liste':'+ Ma Liste')+'</button>'+
- ((isRemote||f.archive)&&owner?'<div><button class="btn grey" id=del style="background:#7f1d1d">🗑 Supprimer cette vidéo</button></div>':'')+
- '<div style="margin-top:14px"><button class="btn grey" id=like>🤍 J\'aime</button><button class="btn grey" id=suivre>🔔 Suivre</button></div>'+
- '<h3 style="margin-left:0">Commentaires 💬</h3><div id=coms></div>'+
- '<input id=comIn placeholder="Écris un commentaire..." style="margin:10px 0;width:100%"><button class=btn id=comBtn>Envoyer</button>'+
+ '<button class=btn id=play>Regarder</button><button class="btn grey" id=fav>'+(isFav?'Dans ma liste':'+ Ma Liste')+'</button>'+
+ ((isRemote||f.archive)&&owner?'<div><button class="btn grey" id=del style="background:#7f1d1d">Supprimer cette video</button></div>':'')+
+ '<div style="margin-top:14px"><button class="btn grey" id=like>J aime</button><button class="btn grey" id=suivre>Suivre</button></div>'+
+ '<h3 style="margin-left:0">Commentaires</h3><div id=coms></div>'+
+ '<input id=comIn placeholder="Ecris un commentaire..." style="margin:10px 0;width:100%"><button class=btn id=comBtn>Envoyer</button>'+
  '<h3 style="margin-left:0">Similaires</h3><div class=row style="padding:0" id=sim></div></div>';
  detail.querySelector('h2').textContent=f.t;detail.querySelector('p').textContent=f.s||'';
  document.getElementById('back').onclick=()=>{detail.classList.add('hidden');detail.innerHTML='';render()};
  document.getElementById('fav').onclick=e=>{let fav=store.get('favoris',[]);
   fav=fav.includes(f.t)?fav.filter(x=>x!==f.t):[...fav,f.t];store.set('favoris',fav);
-  e.target.textContent=fav.includes(f.t)?'❤️ Dans ma liste':'+ Ma Liste'};
+  e.target.textContent=fav.includes(f.t)?'Dans ma liste':'+ Ma Liste'};
  const delBtn=document.getElementById('del');
- if(delBtn)delBtn.onclick=async()=>{if(!confirm('Supprimer définitivement ce film pour tout le monde ?'))return;
+ if(delBtn)delBtn.onclick=async()=>{if(!confirm('Supprimer definitivement ce film ?'))return;
   try{if(isRemote)await deleteDoc(doc(db,'films',f.id));
-   else{const {setDoc}=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
-    await setDoc(doc(db,'masques',f.archive),{par:user.email,date:Date.now()});masques.add(f.archive)}detail.classList.add('hidden');detail.innerHTML='';render();alert('Vidéo supprimée.')}
-  catch(e){alert('Suppression refusée : '+e.message)}};
+   else{await setDoc(doc(db,'masques',f.archive),{par:user.email,date:Date.now()});masques.add(f.archive)}
+   detail.classList.add('hidden');detail.innerHTML='';render();alert('Video supprimee.')}
+  catch(e){alert('Suppression refusee : '+e.message)}};
  const compte=store.get('compte',null);
  const likes=isRemote?(f.likes||[]):store.get('likes',[]),suivis=isRemote?(f.suivis||[]):store.get('suivis',[]);
  const likeBtn=document.getElementById('like'),suivBtn=document.getElementById('suivre');
- const majSocial=()=>{likeBtn.textContent=likes.includes(isRemote?user?.uid:f.t)?'❤️ Aimé ('+likes.length+')':'🤍 J\'aime ('+likes.length+')';
-  suivBtn.textContent=suivis.includes(isRemote?user?.uid:f.t)?'🔔 Suivi':'🔔 Suivre'};
+ const majSocial=()=>{likeBtn.textContent=likes.includes(isRemote?user?.uid:f.t)?'Aime ('+likes.length+')':'J aime ('+likes.length+')';
+  suivBtn.textContent=suivis.includes(isRemote?user?.uid:f.t)?'Suivi':'Suivre'};
  majSocial();
- const besoinCompte=()=>{if(user)return false;alert('Crée d\'abord ton compte dans l\'onglet Compte');return true};
+ const besoinCompte=()=>{if(user)return false;alert('Cree d abord ton compte');return true};
  likeBtn.onclick=async()=>{if(besoinCompte())return;
   if(isRemote){const has=likes.includes(user.uid);
    await updateDoc(doc(db,'films',f.id),{likes:has?arrayRemove(user.uid):arrayUnion(user.uid)});
@@ -162,40 +197,28 @@ function openFilm(f,autoplay){detail.classList.remove('hidden');detail.scrollTop
   else{const i=suivis.indexOf(f.t);i<0?suivis.push(f.t):suivis.splice(i,1);store.set('suivis',suivis)}majSocial()};
  const drawComs=()=>{const box=document.getElementById('coms');box.innerHTML='';
   const cs=isRemote?(f.commentaires||[]):store.get('coms_'+f.t,[]);
-  if(!cs.length)box.innerHTML='<p style="opacity:.7">Aucun commentaire, sois le premier.</p>';
+  if(!cs.length)box.innerHTML='<p style="opacity:.7">Aucun commentaire.</p>';
   [...cs].sort((a,b)=>(a.date||0)-(b.date||0)).forEach(c=>{const d=document.createElement('div');d.className='com';
    d.innerHTML='<div class=ava></div><div class=bulle><b></b><small></small><div></div></div>';
    d.querySelector('.ava').textContent=(c.nom||'?')[0].toUpperCase();
    d.querySelector('b').textContent=c.nom;
-   d.querySelector('small').textContent=c.date?new Date(c.date).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' '+new Date(c.date).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';
+   d.querySelector('small').textContent=c.date?new Date(c.date).toLocaleDateString('fr-FR',{day:'numeric',month:'short'}):'';
    d.querySelector('.bulle div').textContent=c.texte;box.appendChild(d)})};
  drawComs();
  document.getElementById('comBtn').onclick=async()=>{if(besoinCompte())return;
   const txt=document.getElementById('comIn').value.trim();if(!txt)return;
   const c={nom:compte?.nom||user.email.split('@')[0],texte:txt,date:Date.now()};
-  if(isRemote){await updateDoc(doc(db,'films',f.id),{commentaires:arrayUnion(c)});
-   f.commentaires=[...(f.commentaires||[]),c]}
+  if(isRemote){await updateDoc(doc(db,'films',f.id),{commentaires:arrayUnion(c)});f.commentaires=[...(f.commentaires||[]),c]}
   else{const cs=store.get('coms_'+f.t,[]);cs.push(c);store.set('coms_'+f.t,cs)}
   document.getElementById('comIn').value='';drawComs()};
  const sim=document.getElementById('sim');
  all().filter(x=>x.g===f.g&&x.t!==f.t).slice(0,12).forEach(x=>sim.appendChild(card(x)));
- const play=async()=>{const zone=document.getElementById('zone');
-  if(f.archive&&!f.v){zone.innerHTML='<p class=pad>Chargement du film...</p>';
-   try{const j=await (await fetch('https://archive.org/metadata/'+f.archive)).json();
-    const file=(j.files||[]).filter(x=>/\.mp4$/i.test(x.name)).sort((a,b)=>(+a.size||0)-(+b.size||0))[0];
-    if(file)f.v='https://archive.org/download/'+f.archive+'/'+encodeURIComponent(file.name)}catch(e){}}
-  const emb=embedUrl(f.v||'');
+ const play=()=>{const zone=document.getElementById('zone');const emb=embedUrl(f.v||'');
   if(emb)zone.innerHTML='<iframe id=player src="'+emb+'" allow="autoplay;fullscreen" allowfullscreen></iframe>';
-  else if(f.v){zone.innerHTML='<video id=player controls autoplay playsinline src="'+f.v+'"></video>';
-   const vid=zone.querySelector('video');const pos=store.get('pos_'+f.t,0);
-   vid.onloadedmetadata=()=>{if(pos>5&&pos<vid.duration-10)vid.currentTime=pos};
-   vid.ontimeupdate=()=>{if(Math.floor(vid.currentTime)%5===0)store.set('pos_'+f.t,vid.currentTime)};
-   vid.onerror=()=>{zone.innerHTML='<p class=pad>⚠️ Ce lien ne peut pas se lire dans l\'application.</p>'}}
-  else zone.innerHTML='<p class=pad>⚠️ Film introuvable pour le moment.</p>';
-  detail.scrollTop=0};
+  else if(f.v)zone.innerHTML='<video id=player controls autoplay playsinline src="'+f.v+'"></video>';
+  else zone.innerHTML='<p class=pad>Film introuvable.</p>';detail.scrollTop=0};
  document.getElementById('play').onclick=play;if(autoplay)play()}
-[['accueil','🏠<br>Accueil'],['films','🎬<br>Films'],['recherche','🔍<br>Recherche'],
- ['liste','❤️<br>Ma Liste'],['compte','👤<br>Compte'],['ajouter','➕<br>Publier']].forEach(([t,label])=>{
+[['accueil','Accueil'],['films','Films'],['recherche','Recherche'],['liste','Ma Liste'],['compte','Compte'],['ajouter','Publier']].forEach(([t,label])=>{
  const b=document.createElement('button');b.dataset.t=t;b.innerHTML=label;
  b.onclick=()=>{tab=t;render()};document.getElementById('tabs').appendChild(b)});
 render();
