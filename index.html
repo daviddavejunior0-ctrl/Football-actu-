@@ -41,15 +41,24 @@ onAuthStateChanged(auth,u=>{user=u;
 onSnapshot(query(collection(db,'films'),orderBy('date','desc')),
  snap=>{remoteFilms=snap.docs.map(d=>({id:d.id,...d.data()}));render()},e=>console.log(e));
 onSnapshot(collection(db,'masques'),snap=>{masques=new Set(snap.docs.map(d=>d.id));render()},e=>{});
-async function ytSearch(q){for(const inst of INST){try{const ctl=new AbortController();setTimeout(()=>ctl.abort(),5000);
- const j=await (await fetch(inst+'/api/v1/search?q='+encodeURIComponent(q)+'&type=video&sort_by=upload_date',{signal:ctl.signal})).json();
- if(Array.isArray(j)&&j.length)return j}catch(e){}}return []}
+async function ytSearch(q){
+ const PIPED=['https://pipedapi.kavin.rocks','https://pipedapi.adminforge.de','https://api.piped.yt','https://pipedapi-libre.kavin.rocks'];
+ for(const inst of PIPED){try{const ctl=new AbortController();setTimeout(()=>ctl.abort(),6000);
+  const j=await (await fetch(inst+'/search?q='+encodeURIComponent(q)+'&filter=videos',{signal:ctl.signal})).json();
+  const items=(j.items||[]).filter(x=>x.url&&x.url.includes('v=')).map(x=>({
+   videoId:x.url.split('v=')[1].split('&')[0],title:x.title,lengthSeconds:x.duration||0,
+   published:x.uploaded?Math.round(x.uploaded/1000):0,author:x.uploaderName||''}));
+  if(items.length)return items}catch(e){}}
+ for(const inst of INST){try{const ctl=new AbortController();setTimeout(()=>ctl.abort(),6000);
+  const j=await (await fetch(inst+'/api/v1/search?q='+encodeURIComponent(q)+'&type=video&sort_by=upload_date',{signal:ctl.signal})).json();
+  if(Array.isArray(j)&&j.length)return j}catch(e){}}
+ return []}
 function toFilm(v,genre){return {id:'yt_'+v.videoId,archive:'yt_'+v.videoId,yt:v.videoId,t:v.title||'Film',
  y:v.published?new Date(v.published*1000).getFullYear():'',g:genre,r:'-',
  d:Math.round(v.lengthSeconds/60)+' min',img:'https://i.ytimg.com/vi/'+v.videoId+'/hqdefault.jpg',
- v:'https://www.youtube.com/watch?v='+v.videoId,s:'Film complet trouve sur YouTube.'}}
+ v:'https://www.youtube.com/watch?v='+v.videoId,s:'Film complet.'}}
 async function detectFilms(){
- const cache=store.get('detectorCache',null);
+ const cache=store.get('detectorCache2',null);
  if(cache&&cache.films&&cache.films.length){archiveFilms=cache.films;render();
   if(Date.now()-cache.at<3600000)return}
  const queries=[['Action','film complet action 2024'],['Action','full movie action 2025'],['Action','film complet action 2026'],
@@ -64,7 +73,7 @@ async function detectFilms(){
    if(!v.lengthSeconds||v.lengthSeconds<3420)return;
    if(!v.published||v.published<1704067200)return;
    seen.add(v.videoId);out.push(toFilm(v,genre))})}));
- if(out.length){archiveFilms=out;store.set('detectorCache',{at:Date.now(),films:out});render()}}
+ if(out.length){archiveFilms=out;store.set('detectorCache2',{at:Date.now(),films:out});render()}}
 detectFilms();
 function all(){return [...remoteFilms,...archiveFilms.filter(f=>!masques.has(f.archive))]}
 function card(f){const d=document.createElement('div');d.className='card';
@@ -89,21 +98,20 @@ function render(){[...document.querySelectorAll('#tabs button')].forEach(b=>b.cl
    remoteFilms.forEach(f=>r.appendChild(card(f)));rb.appendChild(r)}
   else rb.insertAdjacentHTML('beforeend','<p style="padding:0 16px;opacity:.9">Aucun film publie pour le moment.</p>');
   view.appendChild(rb);
-  if(!archiveFilms.length)view.insertAdjacentHTML('beforeend','<p style="text-align:center;opacity:.7;padding:20px">Recherche des films complets sur YouTube...</p>');
+  if(!archiveFilms.length)view.insertAdjacentHTML('beforeend','<p style="text-align:center;opacity:.7;padding:20px">Chargement des films...</p>');
   [...new Set(archiveFilms.map(f=>f.g))].forEach(g=>row(g,archiveFilms.filter(f=>f.g===g&&!masques.has(f.archive))))}
  if(tab==='films'){view.innerHTML='<h3>Films</h3>';grid(films)}
- if(tab==='recherche'){view.innerHTML='<input id=q type=search placeholder="Chercher un titre de film..."><div id=res><p class=pad style="opacity:.7">Ecris le titre du film, la recherche se fait sur YouTube.</p></div>';
-  const q=document.getElementById('q'),res=document.getElementById('res');let timer=null;
-  q.oninput=()=>{clearTimeout(timer);const txt=q.value.trim();if(txt.length<3)return;
-   res.innerHTML='<p class=pad>Recherche sur YouTube...</p>';
-   timer=setTimeout(async()=>{
-    const videos=await ytSearch(txt+' film complet');
-    const found=videos.filter(v=>v.videoId&&v.lengthSeconds>=3420).map(v=>toFilm(v,'Recherche'));
-    const local=films.filter(f=>f.t.toLowerCase().includes(txt.toLowerCase()));
-    const tous=[...local,...found.filter(f=>!local.some(x=>x.t===f.t))];
-    res.innerHTML='';if(!tous.length){res.innerHTML='<p class=pad>Aucun film complet trouve pour ce titre.</p>';return}
-    const g=document.createElement('div');g.className='grid';
-    tous.forEach(f=>g.appendChild(card(f)));res.appendChild(g)},700)}}
+ if(tab==='recherche'){view.innerHTML='<input id=q type=search placeholder="Chercher un titre de film..."><div id=res></div>';
+  const q=document.getElementById('q'),res=document.getElementById('res');
+  const norm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ');
+  const draw=()=>{const txt=norm(q.value.trim());res.innerHTML='';
+   if(txt.length<2){res.innerHTML='<p class=pad style="opacity:.7">Ecris le titre du film.</p>';return}
+   const mots=txt.split(/\s+/).filter(Boolean);
+   const found=films.filter(f=>{const t=norm(f.t);return mots.every(m=>t.includes(m))});
+   if(!found.length){res.innerHTML='<p class=pad>Aucun film avec ce titre dans Pixel Movie.</p>';return}
+   const g=document.createElement('div');g.className='grid';
+   found.forEach(f=>g.appendChild(card(f)));res.appendChild(g)};
+  q.oninput=draw;draw()}
  if(tab==='liste'){const fav=store.get('favoris',[]);view.innerHTML='<h3>Ma Liste</h3>';
   grid(films.filter(f=>fav.includes(f.t)));
   const h=document.createElement('h3');h.textContent='Films publies';view.appendChild(h);grid(remoteFilms)}
@@ -122,19 +130,19 @@ function render(){[...document.querySelectorAll('#tabs button')].forEach(b=>b.cl
      tab='accueil';render()}catch(e){alert('Erreur : '+e.message)}}}}
  if(tab==='ajouter'){const mail=(user?.email||'').toLowerCase();
   if(!PROPRIETAIRES.includes(mail)){view.innerHTML='<h3>Publication reservee</h3><p class=pad>Seuls les proprietaires peuvent publier.</p>';return}
-  view.innerHTML='<h3>Publier un film</h3><input id=ytq placeholder="Chercher un film sur YouTube...">'+
-   '<div class=pad style="padding-top:0"><button class=btn id=ytBtn style="width:100%">Chercher sur YouTube</button></div><div id=ytres></div>'+
+  view.innerHTML='<h3>Publier un film</h3><input id=ytq placeholder="Chercher un film...">'+
+   '<div class=pad style="padding-top:0"><button class=btn id=ytBtn style="width:100%">Rechercher</button></div><div id=ytres></div>'+
    '<h3>Ou colle ton lien</h3><input id=lt placeholder="Titre du film"><input id=lu placeholder="Colle ton lien video ici">'+
    '<div class=pad><button class=btn id=addBtn style="width:100%">+ Publier le film</button><p>Publie seulement des videos legales.</p></div>';
   document.getElementById('ytBtn').onclick=async()=>{
    const q=document.getElementById('ytq').value.trim();if(!q)return alert('Ecris le nom du film');
-   const box=document.getElementById('ytres');box.innerHTML='<p class=pad>Recherche sur YouTube...</p>';
+   const box=document.getElementById('ytres');box.innerHTML='<p class=pad>Recherche...</p>';
    const videos=await ytSearch(q);
-   if(!videos.length){box.innerHTML='<p class=pad>YouTube ne repond pas. Reessaie.</p>';return}
+   if(!videos.length){box.innerHTML='<p class=pad>Aucun resultat. Reessaie.</p>';return}
    box.innerHTML='';const g=document.createElement('div');g.className='grid';
    videos.filter(v=>v.videoId).slice(0,18).forEach(v=>{const d=document.createElement('div');d.className='card';
     d.innerHTML='<div class=posterWrap style="height:96px"><img src="https://i.ytimg.com/vi/'+v.videoId+'/mqdefault.jpg"></div><b></b><small></small>';
-    d.querySelector('b').textContent=v.title;d.querySelector('small').textContent=v.author||'YouTube';
+    d.querySelector('b').textContent=v.title;d.querySelector('small').textContent=v.author||'';
     d.onclick=()=>{document.getElementById('lt').value=v.title;
      document.getElementById('lu').value='https://www.youtube.com/watch?v='+v.videoId;
      document.getElementById('lt').scrollIntoView({behavior:'smooth'});
