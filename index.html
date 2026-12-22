@@ -31,7 +31,7 @@ import {getFirestore,collection,addDoc,onSnapshot,doc,updateDoc,deleteDoc,setDoc
 const firebaseConfig={apiKey:"AIzaSyA7yuZJXQwfbpCLtD6M2472OrF10QMBiSM",authDomain:"pixel-movie-d41e6.firebaseapp.com",projectId:"pixel-movie-d41e6",storageBucket:"pixel-movie-d41e6.firebasestorage.app",messagingSenderId:"325859623208",appId:"1:325859623208:web:fbb48defdfaf0fb830501d",measurementId:"G-R35XJ4C0T2"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 const PROPRIETAIRES=['daviddavejunior0@gmail.com','ageematondo824@gmail.com'];
-const INST=['https://inv.nadeko.net','https://invidious.nerdvpn.de','https://invidious.privacyredirect.com','https://yt.artemislena.eu'];
+const INST=['https://inv.nadeko.net','https://invidious.flokinet.to','https://invidious.0011.lt','https://invidious.nerdvpn.de','https://invidious.privacyredirect.com','https://yt.artemislena.eu','https://invidious.perennialte.ch'];
 let user=null,remoteFilms=[],archiveFilms=[],masques=new Set(),tab='accueil';
 const view=document.getElementById('view'),detail=document.getElementById('detail');
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){localStorage.setItem(k,JSON.stringify(v))}};
@@ -42,7 +42,7 @@ onSnapshot(query(collection(db,'films'),orderBy('date','desc')),
  snap=>{remoteFilms=snap.docs.map(d=>({id:d.id,...d.data()}));render()},e=>console.log(e));
 onSnapshot(collection(db,'masques'),snap=>{masques=new Set(snap.docs.map(d=>d.id));render()},e=>{});
 async function ytSearch(q){
- const PIPED=['https://pipedapi.kavin.rocks','https://pipedapi.adminforge.de','https://api.piped.yt','https://pipedapi-libre.kavin.rocks'];
+ const PIPED=['https://pipedapi.kavin.rocks','https://pipedapi.adminforge.de','https://api.piped.yt','https://pipedapi-libre.kavin.rocks','https://pipedapi.r4fo.com','https://api.piped.private.coffee'];
  for(const inst of PIPED){try{const ctl=new AbortController();setTimeout(()=>ctl.abort(),6000);
   const j=await (await fetch(inst+'/search?q='+encodeURIComponent(q)+'&filter=videos',{signal:ctl.signal})).json();
   const items=(j.items||[]).filter(x=>x.url&&x.url.includes('v=')).map(x=>({
@@ -54,11 +54,11 @@ async function ytSearch(q){
   if(Array.isArray(j)&&j.length)return j}catch(e){}}
  return []}
 function toFilm(v,genre){return {id:'yt_'+v.videoId,archive:'yt_'+v.videoId,yt:v.videoId,t:v.title||'Film',
- y:v.published?new Date(v.published*1000).getFullYear():'',g:genre,r:'-',
+ y:v.published?new Date(v.published*1000).getFullYear():((v.title||'').match(/202[456]/)||[''])[0],g:genre,r:'-',
  d:Math.round(v.lengthSeconds/60)+' min',img:'https://i.ytimg.com/vi/'+v.videoId+'/hqdefault.jpg',
  v:'https://www.youtube.com/watch?v='+v.videoId,s:'Film complet.'}}
 async function detectFilms(){
- const cache=store.get('detectorCache2',null);
+ const cache=store.get('detectorCache3',null);
  if(cache&&cache.films&&cache.films.length){archiveFilms=cache.films;render();
   if(Date.now()-cache.at<3600000)return}
  const queries=[['Action','film complet action 2024'],['Action','full movie action 2025'],['Action','film complet action 2026'],
@@ -71,9 +71,10 @@ async function detectFilms(){
   const videos=await ytSearch(q);
   videos.forEach(v=>{if(!v.videoId||seen.has(v.videoId))return;
    if(!v.lengthSeconds||v.lengthSeconds<3420)return;
-   if(!v.published||v.published<1704067200)return;
+   if(v.published&&v.published<1704067200)return;
+   if(!v.published&&!/202[456]/.test(v.title||''))return;
    seen.add(v.videoId);out.push(toFilm(v,genre))})}));
- if(out.length){archiveFilms=out;store.set('detectorCache2',{at:Date.now(),films:out});render()}}
+ if(out.length){archiveFilms=out;store.set('detectorCache3',{at:Date.now(),films:out});render()}}
 detectFilms();
 function all(){return [...remoteFilms,...archiveFilms.filter(f=>!masques.has(f.archive))]}
 function card(f){const d=document.createElement('div');d.className='card';
@@ -94,10 +95,24 @@ function render(){[...document.querySelectorAll('#tabs button')].forEach(b=>b.cl
  if(tab==='accueil'){
   view.innerHTML='<div class=hero><h2>Pixel Movie</h2><div>Action • Horreur • Manga • 2024 et plus recent</div></div>';
   const rb=document.createElement('div');rb.className='redbox';rb.innerHTML='<h3>Nouveautes Pixel Movie</h3>';
-  if(remoteFilms.length){const r=document.createElement('div');r.className='row';
-   remoteFilms.forEach(f=>r.appendChild(card(f)));rb.appendChild(r)}
+  if(remoteFilms.length){
+   const premier=remoteFilms[0];
+   const feat=document.createElement('div');
+   feat.style.cssText='margin:4px 16px 14px;border-radius:18px;overflow:hidden;position:relative;cursor:pointer;box-shadow:0 12px 28px #000a';
+   const ytId=(premier.v||'').match(/(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([\w-]{6,})/)?.[1];
+   const img=premier.img||(ytId?'https://i.ytimg.com/vi/'+ytId+'/hqdefault.jpg':'');
+   feat.innerHTML=(img?'<img src="'+img+'" style="width:100%;height:210px;object-fit:cover;display:block">':'<div style="height:210px;background:linear-gradient(160deg,#3b0764,#e50914)"></div>')+
+    '<div style="position:absolute;left:0;right:0;bottom:0;padding:34px 16px 14px;background:linear-gradient(180deg,transparent,#000d)"><b style="font-size:19px"></b><div style="opacity:.85;font-size:13px;margin-top:3px">'+premier.g+' • '+premier.y+'</div></div>'+
+    '<div class=playBadge style="width:52px;height:52px;font-size:22px;right:14px;bottom:14px">▶</div>';
+   feat.querySelector('b').textContent=premier.t;
+   feat.onclick=()=>openFilm(premier,true);rb.appendChild(feat);
+   if(remoteFilms.length>1){const g=document.createElement('div');g.className='grid';
+    remoteFilms.slice(1).forEach(f=>g.appendChild(card(f)));rb.appendChild(g)}}
   else rb.insertAdjacentHTML('beforeend','<p style="padding:0 16px;opacity:.9">Aucun film publie pour le moment.</p>');
   view.appendChild(rb);
+  [...new Set(remoteFilms.map(f=>f.g))].forEach(g=>{
+   const filmsGenre=remoteFilms.filter(f=>f.g===g);
+   if(filmsGenre.length>1)row(g+' - Pixel Movie',filmsGenre)});
   if(!archiveFilms.length)view.insertAdjacentHTML('beforeend','<p style="text-align:center;opacity:.7;padding:20px">Chargement des films...</p>');
   [...new Set(archiveFilms.map(f=>f.g))].forEach(g=>row(g,archiveFilms.filter(f=>f.g===g&&!masques.has(f.archive))))}
  if(tab==='films'){view.innerHTML='<h3>Films</h3>';grid(films)}
@@ -133,7 +148,15 @@ function render(){[...document.querySelectorAll('#tabs button')].forEach(b=>b.cl
   view.innerHTML='<h3>Publier un film</h3><input id=ytq placeholder="Chercher un film...">'+
    '<div class=pad style="padding-top:0"><button class=btn id=ytBtn style="width:100%">Rechercher</button></div><div id=ytres></div>'+
    '<h3>Ou colle ton lien</h3><input id=lt placeholder="Titre du film"><input id=lu placeholder="Colle ton lien video ici">'+
+   '<div class=pad style="padding-top:0"><div style="margin-bottom:8px;opacity:.85">Genre du film :</div><div id=genres></div></div>'+
    '<div class=pad><button class=btn id=addBtn style="width:100%">+ Publier le film</button><p>Publie seulement des videos legales.</p></div>';
+  let genreChoisi='Action';
+  const gbox=document.getElementById('genres');
+  ['Action','Horreur','Manga','Dessin anime','Comedie','Drame','Serie'].forEach(g=>{
+   const b=document.createElement('button');b.className='btn '+(g===genreChoisi?'':'grey');
+   b.style.cssText='padding:9px 16px;font-size:14px;margin:4px 6px 4px 0';b.textContent=g;
+   b.onclick=()=>{genreChoisi=g;[...gbox.children].forEach(x=>x.className='btn grey');b.className='btn'};
+   gbox.appendChild(b)});
   document.getElementById('ytBtn').onclick=async()=>{
    const q=document.getElementById('ytq').value.trim();if(!q)return alert('Ecris le nom du film');
    const box=document.getElementById('ytres');box.innerHTML='<p class=pad>Recherche...</p>';
@@ -151,7 +174,7 @@ function render(){[...document.querySelectorAll('#tabs button')].forEach(b=>b.cl
   document.getElementById('addBtn').onclick=async()=>{
    const u=document.getElementById('lu').value.trim();if(!u)return alert('Colle d abord un lien video');
    const m=u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([\w-]{6,})/);
-   const f={t:document.getElementById('lt').value.trim()||'Mon film',y:new Date().getFullYear(),g:'Mes liens',r:'-',d:'',
+   const f={t:document.getElementById('lt').value.trim()||'Mon film',y:new Date().getFullYear(),g:genreChoisi,r:'-',d:'',
     img:m?'https://i.ytimg.com/vi/'+m[1]+'/hqdefault.jpg':'',v:u,s:'Film publie par Pixel Movie.'};
    try{await addDoc(collection(db,'films'),{...f,likes:[],suivis:[],commentaires:[],publiePar:user.email,date:serverTimestamp()});
     alert('Film publie !');tab='accueil';render()}
