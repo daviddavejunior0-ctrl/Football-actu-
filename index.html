@@ -70,6 +70,10 @@ main{padding-bottom:6px}
 .card b{min-height:36px}
 nav button{min-width:0;font-size:11px;padding:12px 1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 h3{margin:26px 18px 10px}
+
+/* publies dans le meme uniforme que les autres */
+.redbox{background:transparent !important;margin:0 !important;padding-bottom:6px;box-shadow:none !important}
+select{width:calc(100% - 32px);margin:10px 16px;padding:15px 16px;border-radius:12px;border:1px solid #ffffff22;background:#17171f;color:#fff;font-size:16px}
 </style></head><body><header><h1>Pixel <span>Movie</span></h1></header><main id="view"></main><nav id="tabs"></nav><section id="detail" class="hidden"></section><script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged,updateProfile} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -200,7 +204,7 @@ function render(){[...document.querySelectorAll('#tabs button')].forEach(b=>b.cl
    '<div class=pad style="padding-top:0"><button class=btn id=ytBtn style="width:100%">Rechercher</button></div><div id=ytres></div>'+
    '<h3>Ou colle ton lien</h3><input id=lt placeholder="Titre du film"><input id=lu placeholder="Colle ton lien video ici">'+
    '<div class=pad style="padding-top:0"><div style="margin-bottom:8px;opacity:.85">Genre du film :</div><div id=genres></div></div>'+
-   '<div class=pad><button class=btn id=addBtn style="width:100%">+ Publier le film</button><p>Publie seulement des videos legales.</p></div>';
+   '<div class=pad style="padding-bottom:0;opacity:.85">Type de film :</div>'+'<select id=genreSel><option>Action</option><option>Horreur</option><option>Manga</option><option>Dessin anime</option><option>Comedie</option><option>Drame</option><option>Serie</option></select>'+'<div class=pad><button class=btn id=addBtn style="width:100%">+ Publier le film</button><p>Publie seulement des videos legales.</p></div>';
   let genreChoisi='Action';
   const gbox=document.getElementById('genres');
   ['Action','Horreur','Manga','Dessin anime','Comedie','Drame','Serie'].forEach(g=>{
@@ -225,7 +229,7 @@ function render(){[...document.querySelectorAll('#tabs button')].forEach(b=>b.cl
   document.getElementById('addBtn').onclick=async()=>{
    const u=document.getElementById('lu').value.trim();if(!u)return alert('Colle d abord un lien video');
    const m=u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([\w-]{6,})/);
-   const f={t:document.getElementById('lt').value.trim()||'Mon film',y:new Date().getFullYear(),g:genreChoisi,r:'-',d:'',
+   const f={t:document.getElementById('lt').value.trim()||'Mon film',y:new Date().getFullYear(),g:document.getElementById('genreSel')?.value||genreChoisi,r:'-',d:'',
     img:m?'https://i.ytimg.com/vi/'+m[1]+'/hqdefault.jpg':'',v:u,s:'Film publie par Pixel Movie.'};
    try{await addDoc(collection(db,'films'),{...f,likes:[],suivis:[],commentaires:[],publiePar:user.email,date:serverTimestamp()});
     alert('Film publie !');tab='accueil';render()}
