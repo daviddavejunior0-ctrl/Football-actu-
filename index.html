@@ -50,6 +50,14 @@ h3{margin:30px 18px 12px;font-size:20px;font-weight:800;letter-spacing:.2px}
 .com .bulle{background:#16161d;border:0;border-radius:12px}
 nav{background:#0e0e13f7}
 input{border-radius:10px;background:#16161d}
+
+/* anti-vide */
+html,body{overscroll-behavior:none}
+body{padding-bottom:72px}
+main{padding-bottom:6px}
+#detail{padding-bottom:26px;overscroll-behavior:contain}
+.hero{margin-top:0}
+.fin{text-align:center;opacity:.45;padding:26px 16px 8px;font-size:13px}
 </style></head><body><header><h1>Pixel <span>Movie</span></h1></header><main id="view"></main><nav id="tabs"></nav><section id="detail" class="hidden"></section><script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged,updateProfile} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -144,7 +152,8 @@ function render(){[...document.querySelectorAll('#tabs button')].forEach(b=>b.cl
    const filmsGenre=remoteFilms.filter(f=>f.g===g);
    if(filmsGenre.length>1)row(g+' - Pixel Movie',filmsGenre)});
   if(!archiveFilms.length)view.insertAdjacentHTML('beforeend','<p style="text-align:center;opacity:.7;padding:20px">Chargement des films...</p>');
-  [...new Set(archiveFilms.map(f=>f.g))].forEach(g=>row(g,archiveFilms.filter(f=>f.g===g&&!masques.has(f.archive))))}
+  [...new Set(archiveFilms.map(f=>f.g))].forEach(g=>row(g,archiveFilms.filter(f=>f.g===g&&!masques.has(f.archive))));
+  if(archiveFilms.length)view.insertAdjacentHTML('beforeend','<div class=fin>Pixel Movie - Action, Horreur, Manga et plus</div>')}
  if(tab==='films'){view.innerHTML='<h3>Films</h3>';grid(films)}
  if(tab==='recherche'){view.innerHTML='<input id=q type=search placeholder="Chercher un titre de film..."><div id=res></div>';
   const q=document.getElementById('q'),res=document.getElementById('res');
@@ -216,7 +225,7 @@ function embedUrl(u){let m=u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/)|yout
  m=u.match(/dailymotion\.com\/video\/(\w+)/);if(m)return 'https://www.dailymotion.com/embed/video/'+m[1]+'?autoplay=1';
  m=u.match(/drive\.google\.com\/file\/d\/([\w-]+)/);if(m)return 'https://drive.google.com/file/d/'+m[1]+'/preview';
  return null}
-function openFilm(f,autoplay){detail.classList.remove('hidden');detail.scrollTop=0;
+function openFilm(f,autoplay){detail.classList.remove('hidden');detail.scrollTop=0;document.body.style.overflow='hidden';
  const isRemote=f.id&&!String(f.id).startsWith('yt_');
  const owner=PROPRIETAIRES.includes((user?.email||'').toLowerCase());
  const fav=store.get('favoris',[]),isFav=fav.includes(f.t);
@@ -229,7 +238,7 @@ function openFilm(f,autoplay){detail.classList.remove('hidden');detail.scrollTop
  '<input id=comIn placeholder="Ecris un commentaire..." style="margin:10px 0;width:100%"><button class=btn id=comBtn>Envoyer</button>'+
  '<h3 style="margin-left:0">Similaires</h3><div class=row style="padding:0" id=sim></div></div>';
  detail.querySelector('h2').textContent=f.t;detail.querySelector('p').textContent=f.s||'';
- document.getElementById('back').onclick=()=>{detail.classList.add('hidden');detail.innerHTML='';render()};
+ document.getElementById('back').onclick=()=>{detail.classList.add('hidden');detail.innerHTML='';document.body.style.overflow='';render()};
  document.getElementById('fav').onclick=e=>{let fav=store.get('favoris',[]);
   fav=fav.includes(f.t)?fav.filter(x=>x!==f.t):[...fav,f.t];store.set('favoris',fav);
   e.target.textContent=fav.includes(f.t)?'Dans ma liste':'+ Ma Liste'};
@@ -237,7 +246,7 @@ function openFilm(f,autoplay){detail.classList.remove('hidden');detail.scrollTop
  if(delBtn)delBtn.onclick=async()=>{if(!confirm('Supprimer definitivement ce film ?'))return;
   try{if(isRemote)await deleteDoc(doc(db,'films',f.id));
    else{await setDoc(doc(db,'masques',f.archive),{par:user.email,date:Date.now()});masques.add(f.archive)}
-   detail.classList.add('hidden');detail.innerHTML='';render();alert('Video supprimee.')}
+   detail.classList.add('hidden');detail.innerHTML='';document.body.style.overflow='';render();alert('Video supprimee.')}
   catch(e){alert('Suppression refusee : '+e.message)}};
  const compte=store.get('compte',null);
  const likes=isRemote?(f.likes||[]):store.get('likes',[]),suivis=isRemote?(f.suivis||[]):store.get('suivis',[]);
