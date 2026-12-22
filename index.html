@@ -24,7 +24,33 @@ input,select{width:calc(100% - 32px);margin:10px 16px;padding:15px;border-radius
 #player{width:100%;aspect-ratio:16/9;background:#000;border:0}
 .pad{padding:16px}.pad p{line-height:1.6;opacity:.9}
 .chip{display:inline-block;background:#262633;border-radius:999px;padding:6px 12px;margin:3px;font-size:13px}
-.com{display:flex;gap:10px;margin:12px 0}.com .ava{flex:0 0 38px;width:38px;height:38px;border-radius:50%;background:linear-gradient(160deg,#e50914,#7f1d1d);display:flex;align-items:center;justify-content:center;font-weight:900}.com .bulle{background:#17171f;border:1px solid #ffffff14;border-radius:4px 14px 14px 14px;padding:10px 13px;flex:1;min-width:0}.com .bulle small{color:#8a8a96;margin-left:8px}.com .bulle div{margin-top:3px;line-height:1.45;word-wrap:break-word}.redbox{margin:18px 12px 4px;padding:6px 0 16px;border-radius:20px;background:linear-gradient(160deg,#e50914,#7f1d1d)}.redbox h3{margin-top:14px}.playBadge{position:absolute;right:8px;bottom:8px;width:34px;height:34px;border-radius:50%;background:#e50914;display:flex;align-items:center;justify-content:center;z-index:2}</style></head><body><header><h1>Pixel <span>Movie</span></h1></header><main id="view"></main><nav id="tabs"></nav><section id="detail" class="hidden"></section><script type="module">
+.com{display:flex;gap:10px;margin:12px 0}.com .ava{flex:0 0 38px;width:38px;height:38px;border-radius:50%;background:linear-gradient(160deg,#e50914,#7f1d1d);display:flex;align-items:center;justify-content:center;font-weight:900}.com .bulle{background:#17171f;border:1px solid #ffffff14;border-radius:4px 14px 14px 14px;padding:10px 13px;flex:1;min-width:0}.com .bulle small{color:#8a8a96;margin-left:8px}.com .bulle div{margin-top:3px;line-height:1.45;word-wrap:break-word}.redbox{margin:18px 12px 4px;padding:6px 0 16px;border-radius:20px;background:linear-gradient(160deg,#e50914,#7f1d1d)}.redbox h3{margin-top:14px}.playBadge{position:absolute;right:8px;bottom:8px;width:34px;height:34px;border-radius:50%;background:#e50914;display:flex;align-items:center;justify-content:center;z-index:2}
+/* Interface Netflix */
+body{background:#0b0b0f}
+header{padding:16px 18px;background:linear-gradient(180deg,#000d,transparent)}
+h1{font-size:26px;letter-spacing:.5px}
+.hero{height:52vh;padding:22px}
+.hero h2{font-size:44px}
+h3{margin:30px 18px 12px;font-size:20px;font-weight:800;letter-spacing:.2px}
+.row{gap:10px;padding:2px 18px 4px}
+.card{flex:0 0 196px}
+.posterWrap{width:196px;height:110px;border-radius:10px;padding:0;box-shadow:0 6px 16px #0009}
+.posterWrap img{object-fit:cover;object-position:center}
+.card b{font-size:13.5px;line-height:1.35;margin-top:8px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:36px}
+.card small{color:#9a9aa5;font-size:12px}
+.grid{grid-template-columns:repeat(2,1fr);gap:18px 12px;padding:6px 18px 18px}
+.grid .posterWrap{width:100%;height:104px}
+.redbox{margin:20px 0 0;border-radius:0;background:linear-gradient(180deg,#b00610,#5f0a10);padding-bottom:20px}
+.redbox .grid{padding:6px 18px 4px}
+.btn{border-radius:8px;padding:12px 22px}
+.chip{background:#ffffff14;border:0}
+.pad{padding:18px}
+.pad h2{font-size:23px;line-height:1.3;margin:14px 0 10px}
+#detail{background:#0b0b0f}
+.com .bulle{background:#16161d;border:0;border-radius:12px}
+nav{background:#0e0e13f7}
+input{border-radius:10px;background:#16161d}
+</style></head><body><header><h1>Pixel <span>Movie</span></h1></header><main id="view"></main><nav id="tabs"></nav><section id="detail" class="hidden"></section><script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged,updateProfile} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,collection,addDoc,onSnapshot,doc,updateDoc,deleteDoc,setDoc,arrayUnion,arrayRemove,serverTimestamp,query,orderBy} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -58,14 +84,18 @@ function toFilm(v,genre){return {id:'yt_'+v.videoId,archive:'yt_'+v.videoId,yt:v
  d:Math.round(v.lengthSeconds/60)+' min',img:'https://i.ytimg.com/vi/'+v.videoId+'/hqdefault.jpg',
  v:'https://www.youtube.com/watch?v='+v.videoId,s:'Film complet.'}}
 async function detectFilms(){
- const cache=store.get('detectorCache3',null);
+ const cache=store.get('detectorCache5',null);
  if(cache&&cache.films&&cache.films.length){archiveFilms=cache.films;render();
   if(Date.now()-cache.at<3600000)return}
- const queries=[['Action','film complet action 2024'],['Action','full movie action 2025'],['Action','film complet action 2026'],
- ['Horreur','film complet horreur 2024'],['Horreur','full horror movie 2025'],['Horreur','film complet horreur 2026'],
- ['Manga','film anime complet 2024'],['Manga','anime movie full 2025'],
- ['Dessin anime','dessin anime film complet 2024'],['Dessin anime','animated movie full 2025'],
- ['Comedie','film complet comedie 2024'],['Drame','film complet drame 2025']];
+ const queries=[];
+ [['Action','film complet action'],['Action','full action movie'],['Action','film action complet francais'],
+  ['Horreur','film complet horreur'],['Horreur','full horror movie'],['Horreur','film horreur complet francais'],
+  ['Manga','film anime complet'],['Manga','anime movie full'],['Manga','film manga complet'],
+  ['Dessin anime','dessin anime film complet'],['Dessin anime','animated movie full'],
+  ['Comedie','film complet comedie'],['Comedie','full comedy movie'],
+  ['Drame','film complet drame'],['Drame','full drama movie'],
+  ['Serie','serie complete episode 1'],['Serie','full series episode']]
+ .forEach(([g,q])=>{['2024','2025','2026'].forEach(y=>queries.push([g,q+' '+y]))});
  const seen=new Set(),out=[];
  await Promise.all(queries.map(async ([genre,q])=>{
   const videos=await ytSearch(q);
@@ -74,7 +104,7 @@ async function detectFilms(){
    if(v.published&&v.published<1704067200)return;
    if(!v.published&&!/202[456]/.test(v.title||''))return;
    seen.add(v.videoId);out.push(toFilm(v,genre))})}));
- if(out.length){archiveFilms=out;store.set('detectorCache3',{at:Date.now(),films:out});render()}}
+ if(out.length){archiveFilms=out;store.set('detectorCache5',{at:Date.now(),films:out});render()}}
 detectFilms();
 function all(){return [...remoteFilms,...archiveFilms.filter(f=>!masques.has(f.archive))]}
 function card(f){const d=document.createElement('div');d.className='card';
@@ -86,7 +116,7 @@ function card(f){const d=document.createElement('div');d.className='card';
  if(f.id&&!String(f.id).startsWith('yt_')){const b=document.createElement('div');b.className='playBadge';b.textContent='▶';
   d.querySelector('.posterWrap').appendChild(b)}return d}
 function row(title,films){if(!films.length)return;const h=document.createElement('h3');h.textContent=title;view.appendChild(h);
- const r=document.createElement('div');r.className='row';films.forEach(f=>r.appendChild(card(f)));view.appendChild(r)}
+ const r=document.createElement('div');r.className='row';films.slice(0,30).forEach(f=>r.appendChild(card(f)));view.appendChild(r)}
 function grid(films){const g=document.createElement('div');g.className='grid';
  films.forEach(f=>g.appendChild(card(f)));view.appendChild(g);
  if(!films.length)view.insertAdjacentHTML('beforeend','<p style="text-align:center;opacity:.7">Rien ici pour le moment.</p>')}
@@ -192,9 +222,9 @@ function openFilm(f,autoplay){detail.classList.remove('hidden');detail.scrollTop
  const fav=store.get('favoris',[]),isFav=fav.includes(f.t);
  detail.innerHTML='<div id=zone></div><div class=pad><button class="btn grey" id=back>Retour</button><h2></h2>'+
  '<div><span class=chip>'+f.y+'</span><span class=chip>'+f.g+'</span>'+(f.d?'<span class=chip>'+f.d+'</span>':'')+'</div><p></p>'+
- '<button class=btn id=play>Regarder</button><button class="btn grey" id=fav>'+(isFav?'Dans ma liste':'+ Ma Liste')+'</button>'+
+ '<div style="display:flex;gap:10px;flex-wrap:wrap"><button class=btn id=play style="flex:1">Regarder</button><button class="btn grey" id=fav style="flex:1">'+(isFav?'Dans ma liste':'+ Ma Liste')+'</button></div>'+
  ((isRemote||f.archive)&&owner?'<div><button class="btn grey" id=del style="background:#7f1d1d">Supprimer cette video</button></div>':'')+
- '<div style="margin-top:14px"><button class="btn grey" id=like>J aime</button><button class="btn grey" id=suivre>Suivre</button></div>'+
+ '<div style="display:flex;gap:10px;margin-top:4px"><button class="btn grey" id=like style="flex:1">J aime</button><button class="btn grey" id=suivre style="flex:1">Suivre</button></div>'+
  '<h3 style="margin-left:0">Commentaires</h3><div id=coms></div>'+
  '<input id=comIn placeholder="Ecris un commentaire..." style="margin:10px 0;width:100%"><button class=btn id=comBtn>Envoyer</button>'+
  '<h3 style="margin-left:0">Similaires</h3><div class=row style="padding:0" id=sim></div></div>';
@@ -245,9 +275,15 @@ function openFilm(f,autoplay){detail.classList.remove('hidden');detail.scrollTop
  const sim=document.getElementById('sim');
  all().filter(x=>x.g===f.g&&x.t!==f.t).slice(0,12).forEach(x=>sim.appendChild(card(x)));
  const play=()=>{const zone=document.getElementById('zone');const emb=embedUrl(f.v||'');
-  if(emb)zone.innerHTML='<iframe id=player src="'+emb+'" allow="autoplay;fullscreen" allowfullscreen></iframe>';
-  else if(f.v)zone.innerHTML='<video id=player controls autoplay playsinline src="'+f.v+'"></video>';
-  else zone.innerHTML='<p class=pad>Film introuvable.</p>';detail.scrollTop=0};
+  const fsBtn='<button class=btn id=fs style="width:calc(100% - 32px);margin:10px 16px 4px">Plein ecran</button>';
+  if(emb)zone.innerHTML='<iframe id=player src="'+emb+'" allow="autoplay;fullscreen" allowfullscreen></iframe>'+fsBtn;
+  else if(f.v)zone.innerHTML='<video id=player controls autoplay playsinline src="'+f.v+'"></video>'+fsBtn;
+  else zone.innerHTML='<p class=pad>Film introuvable.</p>';
+  const fs=document.getElementById('fs');
+  if(fs)fs.onclick=()=>{const el=document.getElementById('player');
+   if(el.requestFullscreen)el.requestFullscreen();
+   else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen()};
+  detail.scrollTop=0};
  document.getElementById('play').onclick=play;if(autoplay)play()}
 [['accueil','Accueil'],['films','Films'],['recherche','Recherche'],['liste','Ma Liste'],['compte','Compte'],['ajouter','Publier']].forEach(([t,label])=>{
  const b=document.createElement('button');b.dataset.t=t;b.innerHTML=label;
